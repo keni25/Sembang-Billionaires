@@ -471,17 +471,17 @@ const CATS={
  seat:{label:'Seat',icon:'💺',dept:'Engineering',base:'High',photo:true,q:[{q:"Sorry to hear that. What's wrong with the seat?",a:["Won't recline",'Stuck reclined','Tray table broken','Leg rest']},{q:'Can you still use the seat?',a:['Yes, but uncomfortable',"No, it's unusable"]}]},
  power:{label:'Light, power & USB',icon:'💡',dept:'Engineering',base:'Normal',photo:true,q:[{q:"Which one isn't working?",a:['Reading light','USB / power socket','Call button']}]},
  clean:{label:'Cleanliness & lavatory',icon:'🧼',dept:'Cabin crew',base:'Normal',photo:true,q:[{q:'What is the problem?',a:['Lavatory','My seat area','Galley area','Lavatory fault (flush / tap / lock)']}]},
- meal:{label:'Meal & catering',icon:'🍽️',dept:'Catering',base:'Normal',photo:false,q:[{q:'What happened with your meal?',a:['Choice unavailable','Special meal missing','Quality issue']}]},
+ meal:{label:'Meal & catering',icon:'🍽️',dept:'Catering',base:'Normal',photo:true,q:[{q:'What happened with your meal?',a:['Choice unavailable','Special meal missing','Quality issue']}]},
  crew:{label:'Crew service',icon:'🙋',dept:'In-flight Services',base:'Normal',photo:false,q:[{q:'Thanks for telling us. Was it about response time, communication, or help with a request?',a:['Response time','Communication','Help with a request']}]},
  temp:{label:'Temperature & air',icon:'🌡️',dept:'In-flight Services',base:'Normal',photo:false,q:[{q:'Is it…',a:['Too cold','Too warm','Stuffy / draught']}]},
  wifi:{label:'Wi-Fi & connectivity',icon:'📶',dept:'Group Digital IT',base:'Low',photo:false,q:[{q:"What's the issue?",a:["Can't connect",'Very slow','Login problem']}]},
  safety:{label:'Safety / medical',icon:'⚠️',dept:'Group Safety & Security',base:'Critical',photo:false,q:[]},
- other:{label:'Suggestion / other',icon:'💬',dept:'Process Owner',base:'Low',photo:false,q:[{q:'Got it. Is this a problem to fix, or a suggestion?',a:['Problem','Suggestion']}]}
+ other:{label:'Suggestion / other',icon:'💬',dept:'Process Owner',base:'Low',photo:true,q:[{q:'Got it. Is this a problem to fix, or a suggestion?',a:['Problem','Suggestion']}]}
 };
 const DESC={'Black screen':'Screen blank','Frozen':'Screen frozen','Cracked':'Screen cracked','No sound':'No IFE audio',"Won't recline":'Seat recline jammed','Stuck reclined':'Seat stuck reclined','Tray table broken':'Tray table broken','Leg rest':'Leg rest faulty','Reading light':'Reading light out','USB / power socket':'USB / power inoperative','Call button':'Call button inoperative','Lavatory':'Lavatory untidy','Lavatory fault (flush / tap / lock)':'Lavatory fault (flush / tap / lock)','My seat area':'Seat area untidy','Galley area':'Galley area untidy','Choice unavailable':'Meal choice unavailable','Special meal missing':'Special meal missing','Quality issue':'Meal quality issue','Response time':'Crew response time','Communication':'Crew communication','Help with a request':'Help with a request',"Too cold":'Cabin too cold','Too warm':'Cabin too warm','Stuffy / draught':'Air stuffy / draught',"Can't connect":"Wi-Fi won't connect",'Very slow':'Wi-Fi slow','Login problem':'Wi-Fi login problem','Problem':'Other problem','Suggestion':'Suggestion'};
 const VISION={screen:'Display shows a frozen or blank interface. Suggest IFE reset first, then a seat display unit (SVDU) swap.',seat:'Seat back upright with limited recline-lever travel. Suggest checking the recline actuator.',clean:'Visible soiling. Cleaning needed at turnaround.'};
 const PARTS={clean:'Lavatory spares kit (tap / flush / lock), on hand',screen:'Seat display unit (SVDU) ×1 reserved, NRT line stores',seat:'Recline actuator kit ×1 reserved, NRT line stores',power:'Reading light assembly, on hand at the gate'};
-const KEYW=[['safety',/煙|焦げ|火事|体調|烟|着火|烧焦|不舒服|asap|terbakar|api|pengsan|sakit dada|smoke|fire|burn|smell(ing)? (of )?(something )?burn|sparks?|unwell|faint|chest pain|can'?t breathe|medical|emergency|fumes/i],['screen',/画面|モニター|屏幕|电视|skrin|televisyen|screen|tv|monitor|ife|movie|display|headphone|audio/i],['seat',/座席|リクライニング|座椅|座位|kerusi|tempat duduk|baring|seat|recline|tray|leg ?rest|footrest/i],['power',/ライト|電源|充電|灯|电源|充电|lampu|cas|light|usb|power|charg|plug|socket|call button/i],['clean',/トイレ|汚|厕所|洗手间|脏|tandas|kotor|toilet|lavatory|loo|dirty|clean|smell|mess|untidy/i],['meal',/食事|ご飯|餐|饭|makanan|meal|food|veg|drink|catering|halal|snack/i],['crew',/crew|staff|attendant|rude|helpful|service/i],['temp',/cold|hot|warm|temperature|air ?con|stuffy/i],['wifi',/wi-?fi|internet|connect/i]];
+const KEYW=[['safety',/煙|焦げ|火事|体調|烟|着火|烧焦|不舒服|asap|terbakar|api|pengsan|sakit dada|smoke|fire|burn|smell(ing)? (of )?(something )?burn|sparks?|unwell|faint|chest pain|can'?t breathe|medical|emergency|fumes/i],['screen',/画面|モニター|屏幕|电视|skrin|televisyen|screen|tv|monitor|ife|movie|display|headphone|audio/i],['seat',/座席|リクライニング|座椅|座位|kerusi|tempat duduk|baring|seat|recline|tray|leg ?rest|footrest/i],['power',/ライト|電源|充電|灯|电源|充电|lampu|cas|light|usb|power|charg|plug|socket|call button/i],['clean',/トイレ|汚|厕所|洗手间|脏|tandas|kotor|toilet|lavatory|loo|dirty|clean|smell|mess|untidy/i],['meal',/食事|ご飯|食べ物|まずい|美味しくない|機内食|餐|饭|食物|难吃|不好吃|饮料|makanan|minuman|sedap|tak sedap|rasa|meal|food|veg|drink|catering|halal|snack/i],['crew',/乗務員|スタッフ|机组|空姐|服务员|态度|anak kapal|pramugari|layanan|crew|staff|attendant|rude|helpful|service/i],['temp',/寒い|暑い|冷|热|sejuk|panas|cold|hot|warm|temperature|air ?con|stuffy/i],['wifi',/wi-?fi|internet|connect/i]];
 
 const SEATS_PAX=['32K','14C','41A','27D','3A','22B'];
 const HIST={'14C':4,'32K':5,'27D':3,'36G':6,'41A':1,'22A':2,'3A':1,'18H':1};
@@ -718,7 +718,7 @@ const I18N_ROWS=[
 ["{0} has taken ownership of your report.","{0} telah mengambil alih laporan anda.","{0}已接手您的报告。","{0}が報告の担当になりました。"],["Your report has been assigned to {0}.","Laporan anda telah diserahkan kepada {0}.","您的报告已分配给{0}。","報告は{0}に割り当てられました。"],["Customer Service has added a {0} to your case.","Khidmat Pelanggan telah menambah {0} pada kes anda.","客户服务部已为您的案件添加{0}。","カスタマーサービスが{0}を追加しました。"],
 ["Your report is in the arrival pack. {0} will check it at the gate.","Laporan anda dalam pek ketibaan. {0} akan memeriksanya di pintu masuk.","您的报告已列入到达清单，{0}将在登机口检查。","報告は到着パックに含まれています。{0}がゲートで確認します。"],
 ["You've been moved to seat {0}. The fault on seat {1} has still been sent to Engineering for repair.","Anda telah dipindahkan ke tempat duduk {0}. Kerosakan di tempat duduk {1} tetap dihantar kepada Kejuruteraan untuk dibaiki.","您已换到 {0} 座位。座位 {1} 的故障仍已转交工程部维修。","座席{0}に移動しました。座席{1}の故障は引き続き整備部門が修理します。"],
-["We've received your report ({0}).","Kami telah menerima laporan anda ({0}).","我们已收到您的报告（{0}）。","報告を受け付けました（{0}）。"],["Update on {0}","Kemas kini {0}","{0} 最新进展","{0}の更新"],["Report received","Laporan diterima","已收到报告","報告受付"],["I'll reply in {0} from now on.","Saya akan membalas dalam Bahasa Melayu mulai sekarang.","接下来我会用中文回复您。","これからは日本語でお答えします。"],["Photo added to {0}","Foto ditambah pada {0}","照片已添加到 {0}","{0}に写真を追加"]
+["We've received your report ({0}).","Kami telah menerima laporan anda ({0}).","我们已收到您的报告（{0}）。","報告を受け付けました（{0}）。"],["Update on {0}","Kemas kini {0}","{0} 最新进展","{0}の更新"],["Report received","Laporan diterima","已收到报告","報告受付"],["Thanks. Which of these best describes it?","Terima kasih. Yang mana paling sesuai?","谢谢。以下哪项最符合您的情况？","ありがとうございます。どれが最も近いですか？"],["Would you like to add a short description? Type it below, or skip.","Mahu tambah penerangan ringkas? Taip di bawah, atau langkau.","要补充简单描述吗？请在下方输入，或跳过。","簡単な説明を追加しますか？下に入力するか、スキップしてください。"],["Thanks, noted.","Terima kasih, dicatat.","谢谢，已记录。","ありがとうございます。承りました。"],["I'll reply in {0} from now on.","Saya akan membalas dalam Bahasa Melayu mulai sekarang.","接下来我会用中文回复您。","これからは日本語でお答えします。"],["Photo added to {0}","Foto ditambah pada {0}","照片已添加到 {0}","{0}に写真を追加"]
 ];
 const I18N={},I18NP={};
 ['ms','zh','ja'].forEach((l,ix)=>{I18N[l]={};I18NP[l]=[];I18N_ROWS.forEach(r=>{const en=r[0],v=r[ix+1];if(en.includes('{0}')){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\d)\}/g,'(.+?)')+'$');I18NP[l].push([re,en,v])}else{I18N[l][en]=v;I18N[l][en.toLowerCase()]=v}})});
@@ -759,8 +759,9 @@ function openChat(){P.screen='chat';if(!P.msgs.length){
 async function consent(i){P.msgs[i].used=true;P.consent=true;userSay('Agree & continue');await say({text:`Thanks! You're in seat ${P.seat} on ${FL.no} to ${FL.toCity}. What would you like to report?`,chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'});pushM({text:'Or just type it below.',small:true});renderPhone()}
 function lastChipIdx(){for(let i=P.msgs.length-1;i>=0;i--)if(P.msgs[i].chips&&!P.msgs[i].used)return i;return -1}
 async function chip(i,j){const m=P.msgs[i];if(m.used)return;m.used=true;const c=m.chips[j];const label=c.l||c;
-  if(m.kind==='cat'){userSay(label);await pickCat(c.k)}
+  if(m.kind==='cat'){userSay(label);const pt=P.pendingText||'';P.pendingText=null;await pickCat(c.k,'',pt)}
   else if(m.kind==='ans'){userSay(label);P.draft.ans.push(label);await askNext()}
+  else if(m.kind==='desc'){userSay(label);await askNext()}
   else if(m.kind==='photo'){if(j===0){m.used=false;pickPhoto('draft',i)}else if(j===1)await addPhoto();else{userSay('Skip');await askNext()}}
   else if(m.kind==='known'){userSay(label);if(j===0){await say({text:"Done. I've asked the crew to find you another seat. They'll come to you shortly."});toast('info','Reseat request · '+P.seat,'Passenger asks to move (known defect, no new ticket)')}else await say({text:"No problem. Have a good flight! I'm here if anything else comes up."})}
   else if(m.kind==='more'){userSay(label);if(j===0){P.draft=null;await say({text:'Sure. What else would you like to report?',chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'})}else await say({text:"Thanks! You can follow your report from the tracker at any time."})}
@@ -773,20 +774,23 @@ async function sendText(){const inp=document.getElementById('chatIn');const text
   const k=classify(text);
   if(k==='safety'){await safety(text);return}
   const li=lastChipIdx();
+  if(P.draft&&li>=0&&P.msgs[li].kind==='desc'){P.msgs[li].used=true;P.draft.text=text;await say({text:'Thanks, noted.'},350);await askNext();return}
   if(P.draft&&li>=0&&P.msgs[li].kind==='ans'){P.msgs[li].used=true;P.draft.ans.push(text);await askNext();return}
-  if(!k){P.draft={cat:'other',ans:[],text,photos:P.pendingPhoto?[P.pendingPhoto]:[],photoAsked:true};P.pendingPhoto=null;await say({text:CATS.other.q[0].q,chips:CATS.other.q[0].a,kind:'ans'});return}
+  if(!k){P.pendingText=text;await say({text:'Thanks. Which of these best describes it?',chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'});return}
   await pickCat(k,text);
 }
-async function pickCat(cat,text=''){
+async function pickCat(cat,text='',desc=''){
+  if(cat==='safety'){await safety(text||desc||'Safety concern');return}
   if(cat==='safety'){await safety(text||'Safety concern');return}
   const known=S.known.find(k=>k.seat===P.seat&&k.cat===cat);
   if(known){await say({card:'known',known,chips:['Ask crew to reseat me',"That's all, thanks"],kind:'known'});return}
-  P.draft={cat,ans:[],text,photos:P.pendingPhoto?[P.pendingPhoto]:[],photoAsked:!!P.pendingPhoto};P.pendingPhoto=null;
+  P.draft={cat,ans:[],text:text||desc,descAsked:!!(text||desc),photos:P.pendingPhoto?[P.pendingPhoto]:[],photoAsked:!!P.pendingPhoto};P.pendingPhoto=null;
   if(text)await say({text:`Got it. That sounds like a ${CATS[cat].label.toLowerCase()} issue.`},450);
   await askNext();
 }
 async function askNext(){const d=P.draft,c=CATS[d.cat];
   if(d.ans.length<Math.min(2,c.q.length)){const q=c.q[d.ans.length];await say({text:q.q,chips:q.a,kind:'ans'});return}
+  if(!d.descAsked){d.descAsked=true;await say({text:'Would you like to add a short description? Type it below, or skip.',chips:['Skip'],kind:'desc'});return}
   if(c.photo&&!d.photos.length&&!d.photoAsked){d.photoAsked=true;await say({text:'A photo helps the team fix it faster. Want to add one?',chips:['📷 Upload photo','🖼 Use sample photo','Skip'],kind:'photo'});return}
   await fileDraft();
 }
@@ -1190,11 +1194,11 @@ async function clickChip(label){await waitIdle();const i=lastChipIdx();if(i<0)re
 async function start(seat){changeSeat(seat);await sleep(400);await doScan();await waitIdle();const ci=P.msgs.findIndex(m=>m.card==='consent'&&!m.used);if(ci>=0)await consent(ci);await waitIdle()}
 async function scenario(k){if(running)return;running=true;try{
   if(k==='screen'){await start('32K');await typeIn("My screen isn't working");await clickChip('Frozen');await clickChip('sample');await waitIdle();S.view='track';renderConsole()}
-  if(k==='seat'){await start('41A');await clickChip('Seat');await clickChip("Won't recline");await clickChip('unusable');await clickChip('sample');await waitIdle();S.view='crew';S.selSeat='41A';renderConsole()}
+  if(k==='seat'){await start('41A');await clickChip('Seat');await clickChip("Won't recline");await clickChip('unusable');await clickChip('Skip');await clickChip('sample');await waitIdle();S.view='crew';S.selSeat='41A';renderConsole()}
   if(k==='safety'){await start('22B');await typeIn('I can smell something burning near my seat');await waitIdle();S.view='crew';S.selSeat='22B';renderConsole()}
   if(k==='vague'){await start('3A');await typeIn('The cabin crew was not helpful');await clickChip('Response time');await waitIdle();S.view='cs';renderConsole()}
   if(k==='known'){await start('27D');await typeIn('My reading light is broken');await waitIdle()}
-  if(k==='offline'){await start('41A');P.online=false;renderPhone();await sleep(300);await clickChip('Meal');await clickChip('Special meal missing');await waitIdle();await sleep(1500);await toggleWifi();await waitIdle();S.view='cs';renderConsole()}
+  if(k==='offline'){await start('41A');P.online=false;renderPhone();await sleep(300);await clickChip('Meal');await clickChip('Special meal missing');await clickChip('Skip');await clickChip('Skip');await waitIdle();await sleep(1500);await toggleWifi();await waitIdle();S.view='cs';renderConsole()}
 }finally{running=false}}
 
 /* ===================== init ===================== */
