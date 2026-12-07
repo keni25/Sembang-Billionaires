@@ -374,6 +374,23 @@ tr.new td{animation:newrow 2.5s}
 .dfx .meta{font-size:12px;color:#4b5563;margin:6px 0;line-height:1.5}
 .dfx .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .note{background:#eef6ff;border-radius:8px;padding:7px 9px;font-size:12px;color:#1f3f75;margin-top:6px}
+table.ct td{vertical-align:top;padding-top:11px}
+tr.critrow td{background:#fff5f6}
+td.pa{min-width:210px}
+td.pa .btn{margin:0 4px 4px 0}
+td.pa select{border:1px solid #cfd3da;border-radius:8px;padding:5px 6px;font-size:11.5px;margin:0 4px 4px 0;max-width:190px}
+.langsel{border:1px solid #d6dae1;border-radius:99px;padding:3px 6px;font-size:11px;font-weight:600;background:#fff;color:var(--navy);max-width:118px}
+.langsel.dark{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.langsel.dark option{color:#000}
+.scan-top{position:absolute;top:8px;right:14px;z-index:4}
+.ecats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.ecat{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;text-align:left;cursor:pointer}
+.ecat.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);background:#f5f8ff}
+.ecat b{display:block;font-size:12.5px;color:var(--navy)}
+.ecat .n{font-size:20px;font-weight:800;color:var(--ink);margin-top:4px}
+.ecat small{color:var(--muted);font-size:10.5px;display:block}
+.egrp{display:flex;align-items:center;gap:8px;margin:18px 0 6px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.egrp .tag{font-weight:600}
 /* toasts */
 .toasts{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:100;width:330px}
 .toast{background:#fff;border-radius:14px;padding:11px 13px;box-shadow:0 12px 30px rgba(0,0,0,.16);border-left:4px solid var(--blue);font-size:12.5px;animation:up .3s}
@@ -434,6 +451,7 @@ tr.new td{animation:newrow 2.5s}
 </main>
 <div class="foot">Concept prototype for a case competition. Flight, aircraft, people, references and amounts are illustrative. Mavis is shown as a concept integration, not the live service.</div>
 <div class="toasts" id="toasts"></div>
+<input type="file" id="photoIn" accept="image/*" hidden onchange="photoPicked(this)">
 
 <script>
 /* ===================== constants ===================== */
@@ -451,27 +469,49 @@ const PRI_ORDER={Critical:0,High:1,Normal:2,Low:3};
 const CATS={
  screen:{label:'Entertainment screen',icon:'📺',dept:'Engineering',base:'Normal',photo:true,q:[{q:"Sorry about that! What's happening to it?",a:['Black screen','Frozen','Cracked','No sound']}]},
  seat:{label:'Seat',icon:'💺',dept:'Engineering',base:'High',photo:true,q:[{q:"Sorry to hear that. What's wrong with the seat?",a:["Won't recline",'Stuck reclined','Tray table broken','Leg rest']},{q:'Can you still use the seat?',a:['Yes, but uncomfortable',"No, it's unusable"]}]},
- power:{label:'Light, power & USB',icon:'💡',dept:'Engineering',base:'Normal',photo:false,q:[{q:"Which one isn't working?",a:['Reading light','USB / power socket','Call button']}]},
- clean:{label:'Cleanliness & lavatory',icon:'🧼',dept:'Cleaning',base:'Normal',photo:true,q:[{q:'Where is it?',a:['Lavatory','My seat area','Galley area']}]},
- meal:{label:'Meal & catering',icon:'🍽️',dept:'Catering',base:'Normal',photo:false,q:[{q:'What happened with your meal?',a:['Choice unavailable','Special meal missing','Quality issue']}]},
- crew:{label:'Crew service',icon:'🙋',dept:'Customer Management',base:'Normal',photo:false,q:[{q:'Thanks for telling us. Was it about response time, communication, or help with a request?',a:['Response time','Communication','Help with a request']}]},
+ power:{label:'Light, power & USB',icon:'💡',dept:'Engineering',base:'Normal',photo:true,q:[{q:"Which one isn't working?",a:['Reading light','USB / power socket','Call button']}]},
+ clean:{label:'Cleanliness & lavatory',icon:'🧼',dept:'Cabin crew',base:'Normal',photo:true,q:[{q:'What is the problem?',a:['Lavatory','My seat area','Galley area','Lavatory fault (flush / tap / lock)']}]},
+ meal:{label:'Meal & catering',icon:'🍽️',dept:'Catering',base:'Normal',photo:true,q:[{q:'What happened with your meal?',a:['Choice unavailable','Special meal missing','Quality issue']}]},
+ crew:{label:'Crew service',icon:'🙋',dept:'In-flight Services',base:'Normal',photo:false,q:[{q:'Thanks for telling us. Was it about response time, communication, or help with a request?',a:['Response time','Communication','Help with a request']}]},
  temp:{label:'Temperature & air',icon:'🌡️',dept:'In-flight Services',base:'Normal',photo:false,q:[{q:'Is it…',a:['Too cold','Too warm','Stuffy / draught']}]},
  wifi:{label:'Wi-Fi & connectivity',icon:'📶',dept:'Group Digital IT',base:'Low',photo:false,q:[{q:"What's the issue?",a:["Can't connect",'Very slow','Login problem']}]},
  safety:{label:'Safety / medical',icon:'⚠️',dept:'Group Safety & Security',base:'Critical',photo:false,q:[]},
- other:{label:'Suggestion / other',icon:'💬',dept:'Customer Management',base:'Low',photo:false,q:[{q:'Got it. Is this a problem to fix, or a suggestion?',a:['Problem','Suggestion']}]}
+ other:{label:'Suggestion / other',icon:'💬',dept:'Process Owner',base:'Low',photo:true,q:[{q:'Got it. Is this a problem to fix, or a suggestion?',a:['Problem','Suggestion']}]}
 };
-const DESC={'Black screen':'Screen blank','Frozen':'Screen frozen','Cracked':'Screen cracked','No sound':'No IFE audio',"Won't recline":'Seat recline jammed','Stuck reclined':'Seat stuck reclined','Tray table broken':'Tray table broken','Leg rest':'Leg rest faulty','Reading light':'Reading light out','USB / power socket':'USB / power inoperative','Call button':'Call button inoperative','Lavatory':'Lavatory untidy','My seat area':'Seat area untidy','Galley area':'Galley area untidy','Choice unavailable':'Meal choice unavailable','Special meal missing':'Special meal missing','Quality issue':'Meal quality issue','Response time':'Crew response time','Communication':'Crew communication','Help with a request':'Help with a request',"Too cold":'Cabin too cold','Too warm':'Cabin too warm','Stuffy / draught':'Air stuffy / draught',"Can't connect":"Wi-Fi won't connect",'Very slow':'Wi-Fi slow','Login problem':'Wi-Fi login problem','Problem':'Other problem','Suggestion':'Suggestion'};
+const DESC={'Black screen':'Screen blank','Frozen':'Screen frozen','Cracked':'Screen cracked','No sound':'No IFE audio',"Won't recline":'Seat recline jammed','Stuck reclined':'Seat stuck reclined','Tray table broken':'Tray table broken','Leg rest':'Leg rest faulty','Reading light':'Reading light out','USB / power socket':'USB / power inoperative','Call button':'Call button inoperative','Lavatory':'Lavatory untidy','Lavatory fault (flush / tap / lock)':'Lavatory fault (flush / tap / lock)','My seat area':'Seat area untidy','Galley area':'Galley area untidy','Choice unavailable':'Meal choice unavailable','Special meal missing':'Special meal missing','Quality issue':'Meal quality issue','Response time':'Crew response time','Communication':'Crew communication','Help with a request':'Help with a request',"Too cold":'Cabin too cold','Too warm':'Cabin too warm','Stuffy / draught':'Air stuffy / draught',"Can't connect":"Wi-Fi won't connect",'Very slow':'Wi-Fi slow','Login problem':'Wi-Fi login problem','Problem':'Other problem','Suggestion':'Suggestion'};
 const VISION={screen:'Display shows a frozen or blank interface. Suggest IFE reset first, then a seat display unit (SVDU) swap.',seat:'Seat back upright with limited recline-lever travel. Suggest checking the recline actuator.',clean:'Visible soiling. Cleaning needed at turnaround.'};
-const PARTS={screen:'Seat display unit (SVDU) ×1 reserved, NRT line stores',seat:'Recline actuator kit ×1 reserved, NRT line stores',power:'Reading light assembly, on hand at the gate'};
-const KEYW=[['safety',/smoke|fire|burn|smell(ing)? (of )?(something )?burn|sparks?|unwell|faint|chest pain|can'?t breathe|medical|emergency|fumes/i],['screen',/screen|tv|monitor|ife|movie|display|headphone|audio/i],['seat',/seat|recline|tray|leg ?rest|footrest/i],['power',/light|usb|power|charg|plug|socket|call button/i],['clean',/toilet|lavatory|loo|dirty|clean|smell|mess|untidy/i],['meal',/meal|food|veg|drink|catering|halal|snack/i],['crew',/crew|staff|attendant|rude|helpful|service/i],['temp',/cold|hot|warm|temperature|air ?con|stuffy/i],['wifi',/wi-?fi|internet|connect/i]];
+const PARTS={clean:'Lavatory spares kit (tap / flush / lock), on hand',screen:'Seat display unit (SVDU) ×1 reserved, NRT line stores',seat:'Recline actuator kit ×1 reserved, NRT line stores',power:'Reading light assembly, on hand at the gate'};
+const KEYW=[['safety',/煙|焦げ|火事|体調|烟|着火|烧焦|不舒服|asap|terbakar|api|pengsan|sakit dada|smoke|fire|burn|smell(ing)? (of )?(something )?burn|sparks?|unwell|faint|chest pain|can'?t breathe|medical|emergency|fumes/i],['screen',/画面|モニター|屏幕|电视|skrin|televisyen|screen|tv|monitor|ife|movie|display|headphone|audio/i],['seat',/座席|リクライニング|座椅|座位|kerusi|tempat duduk|baring|seat|recline|tray|leg ?rest|footrest/i],['power',/ライト|電源|充電|灯|电源|充电|lampu|cas|light|usb|power|charg|plug|socket|call button/i],['clean',/トイレ|汚|厕所|洗手间|脏|tandas|kotor|toilet|lavatory|loo|dirty|clean|smell|mess|untidy/i],['meal',/食事|ご飯|食べ物|まずい|美味しくない|機内食|餐|饭|食物|难吃|不好吃|饮料|makanan|minuman|sedap|tak sedap|rasa|meal|food|veg|drink|catering|halal|snack/i],['crew',/乗務員|スタッフ|机组|空姐|服务员|态度|anak kapal|pramugari|layanan|crew|staff|attendant|rude|helpful|service/i],['temp',/寒い|暑い|冷|热|sejuk|panas|cold|hot|warm|temperature|air ?con|stuffy/i],['wifi',/wi-?fi|internet|connect/i]];
 
 const SEATS_PAX=['32K','14C','41A','27D','3A','22B'];
 const HIST={'14C':4,'32K':5,'27D':3,'36G':6,'41A':1,'22A':2,'3A':1,'18H':1};
 const CAT30={screen:46,seat:21,power:18,clean:15,meal:12,crew:9,temp:7,wifi:14,safety:2,other:11};
-const STL={crew:'Awaiting crew check',acked:'Crew checking',review:'Under CS review',reviewed:'Reviewed · in arrival pack',dept:'With department',engineering:'With Engineering',accepted:'Engineering accepted',resolved:'Resolved',logged:'Logged for trends',closed:'Closed · not found',deferred:'Deferred · repair scheduled'};
-const ROLES={cm:'Customer Service',crew:'Cabin crew',eng:'Engineering',ground:'Ground teams',po:'Process Owner'};
+const STL={crew:'Awaiting crew check',acked:'Crew checking',review:'Awaiting owner acceptance',reviewed:'Owner accepted · in arrival pack',dept:'At turnaround',engineering:'With Engineering',accepted:'Engineering accepted',resolved:'Resolved',logged:'Logged for trends',closed:'Closed · not found',deferred:'Deferred · repair scheduled'};
+const ROLES={cm:'Customer Management',crew:'Cabin crew',eng:'Engineering',ground:'Ground teams',po:'Process Owner'};
 
 let S,P,timer;
+const OWN={'Engineering':{lead:'Line Maintenance Controller',name:'Hafiz A.',icon:'🔧'},'Customer Management':{lead:'CM Duty Manager',name:'Mei Ling T.',icon:'🎧'},'Catering':{lead:'Catering Duty Officer',name:'Ravi S.',icon:'🍽️'},'In-flight Services':{lead:'In-flight Services Manager',name:'Siti N.',icon:'🛎️'},'Group Digital IT':{lead:'IT Service Desk Lead',name:'Daniel K.',icon:'📶'},'Group Safety & Security':{lead:'Safety Duty Officer',name:'Azman R.',icon:'🛡️'},'Process Owner':{lead:'Process Owner (senior CM manager)',name:'Nora H.',icon:'📊'},'Business Insights & Analytics':{lead:'Insights Analyst',name:'Wei J.',icon:'📈'},'Cabin crew':{lead:'Senior cabin crew',name:'Farah Z.',icon:'📱'}};
+const ownLabel=d=>`${OWN[d]?.icon||''} ${d}`;
+function deptFor(cat,ans,p){if(cat==='clean'&&/fault/.test(ans[0]||''))return'Engineering';if(cat==='other')return p==='Low'?'Business Insights & Analytics':'Process Owner';if(cat==='wifi')return'Group Digital IT';return CATS[cat].dept}
+function needsComp(t){return !!t.verified&&!['Critical','Low'].includes(t.priority)&&t.status!=='closed'&&!!t.passengerFacing}
+function suggestComp(t){if(t.inflight&&!t.reseat)return{tier:0,why:'Fixed quickly during the flight'};if(t.reseat)return{tier:1,why:'Passenger had to move seats'};
+  if(t.cat==='seat'&&/unusable/.test(t.ans[1]||''))return{tier:3,why:'Seat unusable on a 7-hour sector, no reseat'};if(t.cat==='screen')return{tier:2,why:'Screen unusable for the rest of the flight'};
+  if(t.cat==='meal'&&/Special/.test(t.ans[0]||''))return{tier:1,why:'Pre-ordered special meal not provided'};if(t.cat==='clean')return{tier:0,why:'Cleanliness issue, fixed at turnaround'};return{tier:0,why:'Minor inconvenience, apology and update only'}}
+const COMPL={0:'No compensation',1:'Goodwill voucher',2:'Enrich bonus points',3:'Higher-value recovery'};
+function nextAction(t){const d=t.dept;
+  switch(t.status){
+    case'crew':return{who:'Cabin crew',what:t.priority==='Critical'?'Acknowledge in 2 min · safety procedure':'Acknowledge and check the seat'};
+    case'acked':return{who:'Cabin crew',what:t.priority==='Critical'?'Handle under safety procedure':t.cat==='clean'?'Clean / tidy during the flight':'Fix, reseat + report, or confirm defect'};
+    case'review':return{who:d,what:d==='Process Owner'?'Assign an owner':'Accept ownership'};
+    case'reviewed':return{who:d,what:'Check at turnaround (in arrival pack)'};
+    case'dept':return{who:d,what:S.landed?'Check and fix now':'Check and fix at turnaround'};
+    case'engineering':return{who:'Engineering',what:'Accept defect, reserve part and technician'};
+    case'accepted':return{who:'Engineering',what:'Fix at gate or defer'};
+    case'logged':return{who:d,what:'Weekly trend review'};
+    case'resolved':case'deferred':if(needsComp(t)&&(!t.comp||t.comp.pending))return{who:'Customer Management',what:t.comp?.pending?'Waiting for management approval':'Decide compensation'};return{who:'—',what:'Closed · passenger informed'};
+  }return{who:'—',what:'Closed'}}
+function readImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=720,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res(r.result);im.src=r.result};r.readAsDataURL(file)})}
+function photoView(ph,w=110,h=72){if(!ph)return'';if(ph.url)return `<img src="${ph.url}" alt="photo" style="width:${w}px;height:${h}px;object-fit:cover;border-radius:10px;display:block">`;return photoSVG(ph.sample).replace('width="150" height="96"',`width="${w}" height="${h}" style="border-radius:10px;display:block"`)}
 
 /* ===================== helpers ===================== */
 const byId=id=>S.tickets.find(t=>t.id===id);
@@ -488,31 +528,31 @@ function triage(cat,ans=[]){
   let p=CATS[cat].base;const why=[];const a0=ans[0]||'',a1=ans[1]||'';
   switch(cat){
     case'safety':why.push('Safety keyword detected → Critical, safety fast lane');break;
-    case'seat':if(a0==='Tray table broken'){p='Normal';why.push('Tray table fault, seat still usable → Normal, fix at turnaround')}else{why.push('Seat mechanism fault → High: crew verify, Engineering prepares before arrival');if(/unusable/.test(a1))why.push('Passenger says seat is unusable → offer reseat; Tier 3 recovery review on a long sector')}break;
-    case'screen':why.push(a0==='Cracked'?'Physical damage, part likely needed → Normal, no crew visit':'IFE fault → Normal, Engineering at turnaround (no crew visit)');break;
-    case'power':if(a0==='Call button'){p='High';why.push('Call button inoperative → passenger cannot call crew → raised to High')}else why.push('Cabin equipment fault → Normal');break;
-    case'clean':why.push('Cleanliness → Normal, Cleaning team at turnaround');break;
+    case'seat':if(a0==='Tray table broken'){p='Normal';why.push('Tray table fault, seat still usable → Normal, fix at turnaround')}else{why.push('Seat mechanism fault → High: crew verify, Engineering prepares before arrival');if(/unusable/.test(a1))why.push('Passenger says seat is unusable → crew may reseat; defect still goes to Engineering')}break;
+    case'screen':why.push(a0==='Cracked'?'Physical damage, part likely needed → Normal, owner: Engineering':'IFE fault → Normal, owner: Engineering at turnaround (no crew visit)');break;
+    case'power':if(a0==='Call button'){p='High';why.push('Call button inoperative → passenger cannot call crew → raised to High')}else why.push('Cabin equipment fault → Normal, owner: Engineering');break;
+    case'clean':why.push(/fault/.test(a0)?'Lavatory equipment fault → Normal, owner: Engineering (all defects)':'Cleanliness → owner: Cabin crew, sorted during the flight');break;
     case'meal':why.push('Catering → Normal, Catering review and recovery');break;
-    case'crew':why.push('Service feedback → Normal, Customer Management review within 4 h');break;
+    case'crew':why.push('Service feedback → Normal, owner: In-flight Services');break;
     case'temp':why.push('Comfort → Normal, In-flight Services review');break;
     case'wifi':why.push('Connectivity → Low, Group Digital IT daily summary');break;
-    case'other':if(a0==='Problem'){p='Normal';why.push('Unclassified problem → Normal, human review')}else why.push('Suggestion → Low, weekly trend review');break;
+    case'other':if(a0==='Problem'){p='Normal';why.push('Unclassified problem → Normal, Process Owner assigns an owner')}else why.push('Suggestion → Low, weekly trend review');break;
   }
   const conf=cat==='other'?62:cat==='crew'?81:88+Math.floor(Math.random()*10);
-  if(conf<75)why.push('Low confidence → flagged for Customer Management review');
+  if(conf<75)why.push('Low confidence → Process Owner checks the owner');
   return{p,why,conf};
 }
 function createTicket(o){
-  const{cat,ans=[],seat,source='Seat QR · Mavis',passenger=false,photo=false,text=''}=o;
+  const{cat,ans=[],seat,source='Seat QR · Mavis',passenger=false,text=''}=o;const photos=o.photos||(o.photo?[{sample:cat,by:'passenger'}]:[]);const photo=photos.length>0;
   const created=o.created??S.now;
   const tr=triage(cat,ans);
   const desc=o.desc||(cat==='safety'?`Safety report: “${text}”`:(ans.map(a=>DESC[a]).filter(Boolean)[0]||CATS[cat].label));
-  const loc=(cat==='clean'&&ans[0]==='Lavatory')?(o.loc||nearestLav(seat)):seat;
-  const tk={id:Math.random().toString(36).slice(2,9),ref:o.ref||genRef(),seat,loc,cat,ans,desc,priority:tr.p,why:tr.why,conf:tr.conf,dept:CATS[cat].dept,created,source,passenger,photo,
-    reports:o.reports||1,audit:[],esc:{},contact:o.contact||fakeContact(),text,vision:photo&&VISION[cat]?VISION[cat]:null,comp:null,isNew:!o.silent,triaging:!o.silent};
+  const loc=(cat==='clean'&&/^Lavatory/.test(ans[0]||''))?(o.loc||nearestLav(seat)):seat;
+  const tk={id:Math.random().toString(36).slice(2,9),ref:o.ref||genRef(),seat,loc,cat,ans,desc,priority:tr.p,why:tr.why,conf:tr.conf,dept:deptFor(cat,ans,tr.p),created,source,passenger,photo,photos,passengerFacing:!source.includes('Crew')||!!o.passengerFacing,
+    lang:o.lang||'en',reports:o.reports||1,audit:[],esc:{},contact:o.contact||fakeContact(),text,vision:photo&&VISION[cat]?(/fault/.test(ans[0]||'')?'Lavatory fitting appears damaged or leaking. Suggest Engineering check at turnaround.':VISION[cat]):null,comp:null,isNew:!o.silent,triaging:!o.silent};
   S.tickets.unshift(tk);
   log(tk,source.includes('Crew')?'Cabin crew':'Passenger',`Report filed via ${source}${o.offlineAt?` · captured offline at ${hm(o.offlineAt)}, sent on reconnect`:''}`);
-  log(tk,'AI triage',`${tr.p} · ${CATS[cat].label} · ${tr.conf}% confidence${tk.vision?' · photo analysed':''}`);
+  log(tk,'AI triage',`${tr.p} · ${CATS[cat].label} · ${tr.conf}% confidence${tk.vision?' · photo analysed':''} · accountable owner: ${tk.dept}`);
   route(tk,o.silent);
   if(!o.silent){flow(1);flow(2);setTimeout(()=>{tk.triaging=false;flow(3);renderConsole()},1600)}
   return tk;
@@ -521,12 +561,13 @@ function route(tk,silent){
   const b=tk.created;
   if(tk.priority==='Critical'){tk.status='crew';tk.owner='Cabin crew · senior crew';tk.ackDue=b+120;log(tk,'System','Critical → crew tablets + Group Safety & Security, under existing safety procedures');if(!silent){toast('crit','CRITICAL · Seat '+tk.loc,tk.desc+'. Group Safety & Security notified.');flow(4);S.view='crew'}}
   else if(tk.priority==='High'){tk.status='crew';tk.owner='Cabin crew';tk.ackDue=b+600;log(tk,'System','High → crew digital twin. Acknowledge within 10 min, verify before top of descent');if(!silent){toast('high','HIGH · Seat '+tk.loc,tk.desc+(phase().quiet?' (held: crew quiet period)':''));flow(4)}}
+  else if(tk.dept==='Cabin crew'){tk.status='crew';tk.owner='Cabin crew';tk.ackDue=b+900;log(tk,'System','Cleanliness → cabin crew tablet. Acknowledge within 15 min and sort it out in flight');if(!silent){toast('info','Cleanliness · '+tk.loc,tk.desc+' → cabin crew');flow(4)}}
   else if(tk.priority==='Normal'){
     tk.reviewDue=b+14400;
     if(S.landed){tk.status='dept';tk.owner=tk.dept+' · turnaround';log(tk,'System','Filed after landing → sent to the turnaround team')}
     else if(S.pack.sentAt){tk.status='dept';tk.owner=tk.dept;tk.addon=true;tk.deptAt=S.now;log(tk,'System',`Filed after arrival pack → sent to ${tk.dept} as an add-on`);if(!silent)toast('info','Arrival pack add-on',`${tk.loc} · ${tk.desc} → ${tk.dept}`)}
-    else{tk.status='review';tk.owner='Customer Management';log(tk,'System','Normal → dashboard. CM review within 4 h; joins arrival pack at ETA−60. No crew visit.')}
-  } else {tk.status='logged';tk.owner='CM · daily summary';log(tk,'System','Low → daily summary + weekly trend review. No alert.')}
+    else{tk.status='review';tk.owner=tk.dept;log(tk,'System',`Normal → accountable owner ${tk.dept} must accept within 4 h; joins arrival pack at ETA−60. No crew visit.`)}
+  } else {tk.status='logged';tk.owner=tk.dept;log(tk,'System','Low → daily summary + weekly trend review by Business Insights & Analytics. No alert.')}
   tk.statusAt=b;
 }
 function setStatus(tk,st,who,what,pmsg){tk.status=st;tk.statusAt=S.now;log(tk,who,what);if(pmsg)notify(tk,pmsg);renderAll()}
@@ -543,43 +584,40 @@ function sla(tk){
   switch(tk.status){
     case'crew':return{start:tk.created,due:tk.ackDue,label:'Acknowledge'};
     case'acked':return tk.priority==='Critical'?null:{start:tk.ackedAt,due:Math.max(FL.tod,tk.ackedAt+60),label:'Verify by ToD'};
-    case'review':return{start:tk.created,due:tk.reviewDue,label:'CM review'};
+    case'review':return{start:tk.created,due:tk.reviewDue,label:'Owner acceptance'};
     case'engineering':return{start:tk.statusAt,due:Math.max(FL.eta-1200,tk.statusAt+60),label:'Accept by ETA−20'};
     case'dept':return{start:tk.deptAt||tk.statusAt,due:FL.eta+3600,label:'Turnaround check'};
     case'accepted':return{start:tk.statusAt,due:FL.eta+3600,label:'Fix at gate'};
-    case'resolved':return tk.cmClosed?null:{start:tk.resolvedAt||tk.statusAt,due:(tk.resolvedAt||tk.statusAt)+14400,label:'Close & inform'};
+    case'resolved':case'deferred':return tk.cmClosed||!needsComp(tk)?null:{start:tk.resolvedAt||tk.statusAt,due:(tk.resolvedAt||tk.statusAt)+14400,label:'CM compensation decision'};
   }return null;
 }
 
 /* ===================== crew / ground actions ===================== */
 function ack(id){const tk=byId(id);tk.ackedAt=S.now;setStatus(tk,'acked','Cabin crew · Aina R.',`Acknowledged ${dur(S.now-tk.created)} after filing`,tk.priority==='Critical'?'Cabin crew are with you now.':'Cabin crew have seen your report and are coming to check.');flow(4)}
 function resolveFlight(id,how){const tk=byId(id);tk.verified=true;tk.inflight=true;tk.resolvedAt=S.now;
-  if(tk.priority==='Critical'){setStatus(tk,'resolved','Cabin crew',how,'The cabin crew have handled your concern. Thank you for telling us.');}
-  else{setStatus(tk,'resolved','Cabin crew',how,how.startsWith('Reseat')?'Crew moved you to a working seat.':'Crew fixed the issue at your seat.');issueComp(tk,1,'Auto · crew verified',true)}
-  flow(5);renderAll()}
+  setStatus(tk,'resolved','Cabin crew',how,tk.priority==='Critical'?'The cabin crew have handled your concern. Thank you for telling us.':'Crew fixed the issue at your seat.');
+  flow(5);maybeClose(tk)}
 function notFound(id){const tk=byId(id);setStatus(tk,'closed','Cabin crew','Checked at seat. Could not reproduce, closed.','Crew checked your seat and it seems to be working now. Reply in Mavis if it happens again.')}
-function engAccept(id){const tk=byId(id);tk.part=PARTS[tk.cat]||'Assessed at the gate';tk.staff='Line maintenance · 2 technicians at gate';setStatus(tk,'accepted','Engineering · MCC','Accepted as an official defect record. Part and staff assigned',`Engineering has the part ready to fix it when we land.`);flow(7)}
-function engFix(id){const tk=byId(id);tk.verified=true;tk.resolvedAt=S.now;setStatus(tk,'resolved','Engineering','Rectified at the gate and recorded in the maintenance system','The fault has been fixed by our engineers.');flow(7);flow(8)}
-function deptFix(id,ok){const tk=byId(id);if(ok){tk.verified=true;tk.resolvedAt=S.now;setStatus(tk,'resolved',tk.dept,'Validated and fixed at turnaround',`${tk.dept} checked and fixed it at the gate.`)}else setStatus(tk,'closed',tk.dept,'Checked at turnaround, not found','Our ground team checked and could not find the problem. Thank you for reporting.');flow(7)}
-function cmReview(id){const tk=byId(id);setStatus(tk,'reviewed','Customer Management','Reviewed. Priority confirmed, queued for arrival pack','Your report has been reviewed and is queued for the ground team.')}
-function cmClose(id){const tk=byId(id);tk.cmClosed=true;log(tk,'Customer Management','Closure confirmed with passenger');notify(tk,'Your case is closed. Thank you for helping us improve.');flow(8);flow(9);renderAll()}
-function changePri(id,p){const tk=byId(id);const old=tk.priority;if(p===old)return;tk.priority=p;log(tk,'Customer Management',`Priority changed ${old} → ${p}`);if(isOpen(tk))route(Object.assign(tk,{created:S.now}),false);renderAll()}
-function issueComp(tk,tier,by,silentFail){
-  if(typeof tk==='string')tk=byId(tk);
-  if(tk.comp){if(!silentFail)toast('info','One recovery per incident',tk.ref+' already has '+tk.comp.label);return}
-  if(!tk.verified){if(!silentFail)toast('info','Not verified yet','Only verified incidents qualify for recovery.');return}
-  const enrich=!!tk.contact.enrich;
-  const C={1:{label:'RM5 goodwill voucher',rm:5},2:{label:enrich?'2,000 Enrich points':'RM40 travel voucher',rm:40},3:{label:'Higher-value recovery',rm:150,pending:true}}[tier];
-  tk.comp={tier,...C,by,code:'MHG-'+genRef('').slice(0,5),t:S.now};
-  log(tk,by.startsWith('Auto')?'System':'Customer Management',`Tier ${tier} recovery: ${C.label}${C.pending?' · sent for management approval':''}`);
-  if(!C.pending)notify(tk,`A ${C.label} has been added to your case.`);
-  renderAll();
-}
-function approveT3(id){const tk=byId(id);tk.comp.pending=false;log(tk,'Management','Tier 3 recovery approved');notify(tk,'A recovery offer has been added to your case.');renderAll()}
+function engAccept(id){const tk=byId(id);tk.part=PARTS[tk.cat]||'Assessed at the gate';tk.staff='Technician Lee K. + 1 · licensed engineer sign-off';tk.acceptedBy=OWN.Engineering.lead+' · '+OWN.Engineering.name;setStatus(tk,'accepted','Engineering · '+OWN.Engineering.name,'Accepted as an official defect record. Part and technician assigned',`Engineering has accepted the fault and has the part and a technician ready at the gate.`);flow(7)}
+function engFix(id){const tk=byId(id);tk.verified=true;tk.resolvedAt=S.now;tk.signoff='Licensed engineer · released to service '+hm(S.now);setStatus(tk,'resolved','Engineering · Lee K.','Rectified at the gate, signed off and released to service','Engineering has fixed the fault and signed it off.');flow(7);flow(8);maybeClose(tk)}
+function engDefer(id){const tk=byId(id);tk.deferredTo='KUL overnight check · 06 Dec';tk.resolvedAt=S.now;setStatus(tk,'deferred','Engineering · '+OWN.Engineering.name,'Deferred under cabin deferral procedure. Repair scheduled at '+tk.deferredTo+'. Seat blocked until fixed','Engineering has scheduled the repair. The seat stays blocked until it is fixed.');flow(7);maybeClose(tk)}
+function deptFix(id,ok){const tk=byId(id);const who=tk.dept+' · '+(OWN[tk.dept]?.name||'');if(ok){tk.verified=true;tk.resolvedAt=S.now;const where=S.landed?'at turnaround':'during the flight';setStatus(tk,'resolved',who,tk.dept==='Engineering'?'Checked, fixed and signed off at turnaround':'Resolved '+where,tk.dept==='Engineering'?'Engineering checked and fixed it at the gate.':`${tk.dept} has resolved your report.`);maybeClose(tk)}else setStatus(tk,'closed',who,'Checked, not found',`${tk.dept} checked and could not find the problem. Thank you for reporting.`);flow(7)}
+function ownerAccept(id){const tk=byId(id);setStatus(tk,'reviewed',tk.dept+' · '+OWN[tk.dept].name,`Ownership accepted by ${OWN[tk.dept].lead}`,`${tk.dept} has taken ownership of your report.`);flow(3)}
+function assignOwner(id){const tk=byId(id);const d=document.getElementById('asg_'+id).value;tk.dept=d;log(tk,'Process Owner · '+OWN['Process Owner'].name,`Owner assigned: ${d}`);notify(tk,`Your report has been assigned to ${d}.`);toast('info','Owner assigned',`${tk.ref} → ${d}`);renderAll()}
+function changePri(id,p){const tk=byId(id);const old=tk.priority;if(p===old)return;tk.priority=p;log(tk,'Process Owner',`Priority changed ${old} → ${p}`);if(isOpen(tk))route(Object.assign(tk,{created:S.now}),false);renderAll()}
+function maybeClose(tk){if(tk.cmClosed||!['resolved','deferred'].includes(tk.status))return renderAll();if(needsComp(tk)&&(!tk.comp||tk.comp.pending)){log(tk,'System','Verified → waiting for Customer Management compensation decision');renderAll();return}
+  tk.cmClosed=true;log(tk,'System','Case closed automatically: action done and passenger informed');notify(tk,'Your case is now closed. Thank you for helping us improve.');flow(8);flow(9);renderAll()}
+function compDecide(id,tier){const tk=byId(id);if(tk.comp&&!tk.comp.pending)return toast('info','Already decided','One decision per incident');if(!tk.verified)return toast('info','Not verified yet','Only verified incidents can be compensated.');
+  const by=OWN['Customer Management'].lead+' · '+OWN['Customer Management'].name;const sg=suggestComp(tk);
+  tk.comp={tier,label:tier===2&&!tk.contact.enrich?'Travel voucher':COMPL[tier],none:tier===0,pending:tier===3,by,code:tier>0?'MHG-'+genRef('').slice(0,5):'',t:S.now,followed:sg.tier===tier};
+  log(tk,'Customer Management · '+OWN['Customer Management'].name,tier===0?'Decision: no compensation (apology and updates only)':`Decision: Tier ${tier} · ${tk.comp.label}${tier===3?' · sent to management for approval':''}`);
+  if(tier===0)notify(tk,'Customer Management has reviewed your case. We are sorry for the inconvenience.');else if(tier<3)notify(tk,`Customer Management has added a ${tk.comp.label.toLowerCase()} to your case.`);else notify(tk,'Customer Management is arranging a recovery offer for you.');
+  toast('ok','Compensation decision recorded',`${tk.ref} · ${tk.comp.label}`);maybeClose(tk)}
+function approveT3(id){const tk=byId(id);tk.comp.pending=false;log(tk,'Management','Tier 3 recovery approved');notify(tk,'A recovery offer has been added to your case.');maybeClose(tk)}
 function sendPack(by){
   if(S.pack.sentAt)return;S.pack.sentAt=S.now;S.pack.by=by;
-  S.tickets.filter(t=>t.priority==='Normal'&&['review','reviewed'].includes(t.status)).forEach(t=>{t.deptAt=S.now;setStatusQuiet(t,'dept','System',`Arrival pack sent → ${t.dept}`,`Your report has been passed to ${t.dept} for the arrival check at the gate.`)});
-  toast('ok','Arrival pack sent',`${FL.reg} · ETA ${hm(FL.eta)} · sent ${hm(S.now)} to Engineering, Cleaning, Catering & CM`);flow(6);renderAll();
+  S.tickets.filter(t=>t.priority==='Normal'&&['review','reviewed'].includes(t.status)).forEach(t=>{t.deptAt=S.now;setStatusQuiet(t,'dept','System',`Arrival pack sent → ${t.dept}`,`Your report is in the arrival pack. ${t.dept} will check it at the gate.`)});
+  toast('ok','Arrival pack sent',`${FL.reg} · ETA ${hm(FL.eta)} · sent ${hm(S.now)} to Engineering, Customer Management, Catering & other owners`);flow(6);renderAll();
 }
 function setStatusQuiet(tk,st,who,what,pmsg){tk.status=st;tk.statusAt=S.now;log(tk,who,what);if(pmsg)notify(tk,pmsg)}
 
@@ -604,11 +642,115 @@ function tick(){if(S.paused)return;S.now+=S.speed;timed();updateLive()}
 function jump(to){if(to<=S.now)return;
   const step=60;while(S.now+step<to){S.now+=step;timed()}S.now=to;timed();renderAll()}
 
+/* ===================== i18n (passenger side) ===================== */
+const LANGS={en:'English',ms:'Bahasa Melayu',zh:'中文',ja:'日本語'};
+const I18N_ROWS=[
+["auto-filled from QR","diisi automatik dari QR","已通过二维码自动填写","QRから自動入力"],["Today","Hari ini","今天","今日"],["Message...","Mesej...","输入消息...","メッセージ..."],["Privacy","Privasi","隐私","プライバシー"],
+["Track {0}","Jejak {0}","跟踪 {0}","{0}を確認"],["Track your report","Jejak laporan anda","跟踪您的报告","報告の状況"],["Reference","Rujukan","编号","受付番号"],["Owner","Pemilik","负责部门","担当部署"],["Now with","Kini dengan","当前处理方","現在の対応"],["Closed","Ditutup","已结案","完了"],
+["Filed","Dihantar","已提交","受付済み"],["Under review","Sedang disemak","审核中","確認中"],["With cabin crew","Dengan anak kapal","机组人员处理中","客室乗務員が対応中"],["Resolved","Selesai","已解决","解決済み"],["With {0}","Dengan {0}","{0}处理中","{0}が対応中"],
+["Add a photo to this report","Tambah foto pada laporan ini","为此报告添加照片","この報告に写真を追加"],["Report another issue","Laporkan isu lain","报告其他问题","別の問題を報告"],["From Customer Management","Daripada Pengurusan Pelanggan","来自客户管理部","カスタマーマネジメント部より"],["Sorry for the trouble.","Maaf atas kesulitan.","给您带来不便，深表歉意。","ご不便をおかけしました。"],
+["Email updates ({0})","Kemas kini e-mel ({0})","邮件通知（{0}）","メール通知（{0}）"],["To {0}","Kepada {0}","收件人 {0}","宛先 {0}"],["combined","digabungkan","已合并","まとめて送信"],
+["You get an update whenever any team acts on your report. Changes within 15 minutes go out as one email.","Anda dimaklumkan setiap kali mana-mana pasukan bertindak. Perubahan dalam 15 minit dihantar dalam satu e-mel.","任何团队处理您的报告时都会通知您。15分钟内的更新会合并为一封邮件。","担当チームが対応するたびにお知らせします。15分以内の更新は1通にまとめて送信します。"],
+["Photos ({0})","Foto ({0})","照片（{0}）","写真（{0}）"],["‹ Chat","‹ Sembang","‹ 聊天","‹ チャット"],["Seat {0}","Tempat duduk {0}","座位 {0}","座席{0}"],["{0} reports merged","{0} laporan digabungkan","已合并 {0} 份报告","{0}件の報告を統合"],
+["Point your camera at the seat QR","Halakan kamera ke kod QR tempat duduk","将相机对准座椅二维码","座席のQRコードにカメラを向けてください"],["No app and no typing. Your flight and seat fill in automatically.","Tiada aplikasi, tiada menaip. Penerbangan dan tempat duduk diisi secara automatik.","无需下载应用，无需输入。航班和座位自动填写。","アプリも入力も不要。便名と座席は自動で入力されます。"],
+["Tap to scan","Ketik untuk imbas","点击扫描","タップしてスキャン"],["Scan to report an in-flight issue","Imbas untuk melaporkan isu dalam penerbangan","扫码报告机上问题","機内の問題を報告するにはスキャン"],["Powered by Mavis","Dikuasakan oleh Mavis","由 Mavis 提供支持","Mavis が対応します"],["QR detected","QR dikesan","已识别二维码","QRを検出しました"],["Looking up today's flight…","Mencari penerbangan hari ini…","正在查询今日航班…","本日の便を確認中…"],
+["Hey! I'm Mavis. I'm still learning, so I might get things wrong. I can log in-flight issues straight to the crew and our ground teams.","Hai! Saya Mavis. Saya masih belajar, jadi mungkin ada silap. Saya boleh hantar isu dalam penerbangan terus kepada anak kapal dan pasukan darat.","您好！我是 Mavis。我还在学习中，可能会出错。我可以把机上问题直接转给机组和地面团队。","こんにちは、Mavisです。まだ学習中のため間違えることがあります。機内の問題を客室乗務員と地上チームに直接お伝えします。"],
+["How we use your data","Cara kami menggunakan data anda","我们如何使用您的数据","データの利用について"],
+["We use your flight, seat and what you tell us only to fix this issue and improve our service.","Kami hanya menggunakan penerbangan, tempat duduk dan maklumat anda untuk menyelesaikan isu ini dan menambah baik perkhidmatan.","我们仅使用您的航班、座位和您提供的信息来解决此问题并改进服务。","便名・座席・ご報告内容は、この問題の解決とサービス改善にのみ使用します。"],
+["Cabin crew see your seat and the issue. Your contact details stay with Customer Management.","Anak kapal hanya melihat tempat duduk dan isu. Butiran hubungan anda kekal dengan Pengurusan Pelanggan.","机组只能看到您的座位和问题。您的联系方式仅由客户管理部保管。","客室乗務員に表示されるのは座席と内容のみです。連絡先はカスタマーマネジメント部のみが扱います。"],
+["Reports are kept for a limited time, in line with PDPA 2010.","Laporan disimpan untuk tempoh terhad, selaras dengan PDPA 2010.","报告仅保存有限时间，符合 PDPA 2010。","報告はPDPA 2010に従い一定期間のみ保管されます。"],
+["Email me status updates","E-mel kemas kini status kepada saya","通过邮件通知我进展","状況をメールで受け取る"],["Agree & continue","Setuju & teruskan","同意并继续","同意して続ける"],["Full privacy notice ↗","Notis privasi penuh ↗","完整隐私声明 ↗","プライバシー通知の全文 ↗"],
+["Thanks! You're in seat {0} on {1} to {2}. What would you like to report?","Terima kasih! Anda di tempat duduk {0} dalam {1} ke {2}. Apa yang ingin anda laporkan?","谢谢！您在 {1}（前往{2}）的 {0} 座位。请问要报告什么问题？","ありがとうございます。{1}（{2}行き）の座席{0}ですね。どのような問題でしょうか？"],
+["Tokyo Narita","Tokyo Narita","东京成田","東京成田"],["Or just type it below.","Atau taip sahaja di bawah.","也可以直接在下方输入。","下に直接入力することもできます。"],["Got it. That sounds like a {0} issue.","Baik. Ini kelihatan seperti isu {0}.","明白了，这似乎是{0}问题。","承知しました。{0}の問題のようです。"],
+["A photo helps the team fix it faster. Want to add one?","Foto membantu pasukan membaikinya dengan lebih cepat. Mahu tambah?","照片能帮助团队更快处理。要添加吗？","写真があると早く対応できます。追加しますか？"],["Upload photo","Muat naik foto","上传照片","写真をアップロード"],["Use sample photo","Guna foto contoh","使用示例照片","サンプル写真を使う"],["Skip","Langkau","跳过","スキップ"],
+["Photo received ✓","Foto diterima ✓","已收到照片 ✓","写真を受け取りました ✓"],["Photo received ✓ The team fixing it will see it.","Foto diterima ✓ Pasukan yang membaiki akan melihatnya.","已收到照片 ✓ 处理团队可以看到。","写真を受け取りました ✓ 対応チームが確認します。"],["Photo attached","Foto dilampirkan","已附照片","写真を添付しました"],["Photo","Foto","照片","写真"],
+["Thanks for the photo. What's the problem?","Terima kasih atas foto. Apa masalahnya?","谢谢您的照片。请问是什么问题？","写真ありがとうございます。どのような問題ですか？"],["Please agree to the data notice first, then you can send a photo.","Sila setuju dengan notis data dahulu, kemudian anda boleh hantar foto.","请先同意数据声明，然后即可发送照片。","先にデータ利用への同意をお願いします。その後写真を送れます。"],
+["Please read and agree to the data notice above first, so I can file your report.","Sila baca dan setuju dengan notis data di atas dahulu supaya saya boleh menghantar laporan anda.","请先阅读并同意上方的数据声明，我才能提交您的报告。","報告を受け付けるため、まず上のデータ利用に同意してください。"],
+["Added to {0}. {1} can see it now.","Ditambah pada {0}. {1} kini boleh melihatnya.","已添加到 {0}。{1}现在可以看到。","{0}に追加しました。{1}が確認できます。"],["Added to {0}. Thanks!","Ditambah pada {0}. Terima kasih!","已添加到 {0}。谢谢！","{0}に追加しました。ありがとうございます。"],
+["Ask crew to reseat me","Minta anak kapal tukar tempat duduk","请机组为我换座","座席の変更をお願いする"],["That's all, thanks","Itu sahaja, terima kasih","就这些，谢谢","以上です、ありがとう"],
+["Done. I've asked the crew to find you another seat. They'll come to you shortly.","Siap. Saya telah minta anak kapal mencari tempat duduk lain. Mereka akan datang sebentar lagi.","好的，已请机组为您安排其他座位，他们很快就会过来。","承知しました。客室乗務員に別の座席を依頼しました。まもなく伺います。"],
+["No problem. Have a good flight! I'm here if anything else comes up.","Tiada masalah. Selamat terbang! Saya ada jika perlukan apa-apa.","没问题，祝您旅途愉快！有需要随时找我。","かしこまりました。良いフライトを！何かあればいつでもどうぞ。"],
+["Anything else?","Ada apa-apa lagi?","还有其他问题吗？","他にございますか？"],["No, thanks","Tidak, terima kasih","没有了，谢谢","いいえ、大丈夫です"],["Sure. What else would you like to report?","Baik. Apa lagi yang ingin anda laporkan?","好的，还要报告什么？","承知しました。他にどのような問題がありますか？"],
+["Thanks! You can follow your report from the tracker at any time.","Terima kasih! Anda boleh jejak laporan anda bila-bila masa.","谢谢！您可以随时在跟踪页面查看报告进展。","ありがとうございます。報告の状況はいつでも確認できます。"],
+["Added to an existing report","Ditambah pada laporan sedia ada","已合并到现有报告","既存の報告に追加しました"],["Report filed","Laporan dihantar","报告已提交","報告を受け付けました"],["Ref","Ruj.","编号","番号"],
+["This was already reported from your seat, so I added yours to the same case. Repeat reports raise its priority with the ground team.","Isu ini sudah dilaporkan dari tempat duduk anda, jadi laporan anda ditambah pada kes yang sama. Laporan berulang menaikkan keutamaannya.","您的座位已有人报告过此问题，您的报告已合并到同一案件。重复报告会提高处理优先级。","この座席から同じ報告がすでにあるため、同じ案件に追加しました。報告が重なると優先度が上がります。"],
+["Track it here →","Jejak di sini →","点此跟踪 →","状況を確認 →"],["Confirmation emailed to {0}","Pengesahan dihantar ke {0}","确认邮件已发送至 {0}","確認メールを{0}に送信しました"],["Confirmation sent to {0}","Pengesahan dihantar ke {0}","确认已发送至 {0}","確認を{0}に送信しました"],
+["Safety concern? Press the call button or tell crew now.","Isu keselamatan? Tekan butang panggilan atau beritahu anak kapal sekarang.","有安全问题？请立即按呼叫按钮或告诉机组。","安全上の問題ですか？すぐに呼び出しボタンを押すか乗務員にお知らせください。"],
+["Please alert the crew now","Sila maklumkan anak kapal sekarang","请立即通知机组","今すぐ乗務員にお知らせください"],["Press the call button above your seat, or speak to the nearest crew member.","Tekan butang panggilan di atas tempat duduk anda, atau bercakap dengan anak kapal terdekat.","请按座位上方的呼叫按钮，或告诉最近的机组人员。","座席上の呼び出しボタンを押すか、近くの乗務員にお声がけください。"],
+["I'm also sending a Critical alert to the cabin crew and Group Safety & Security. The crew and existing safety procedures stay in charge.","Saya juga menghantar amaran Kritikal kepada anak kapal dan Keselamatan Kumpulan. Anak kapal dan prosedur keselamatan sedia ada tetap mengawal.","我也已向机组和集团安全部发送紧急警报。由机组按现有安全程序处理。","客室乗務員と安全部門にも緊急アラートを送信しています。対応は乗務員と既存の安全手順に従います。"],
+["I've alerted the cabin crew. Your reference is {0}.","Saya telah memaklumkan anak kapal. Nombor rujukan anda {0}.","我已通知机组。您的编号是 {0}。","客室乗務員に知らせました。受付番号は{0}です。"],
+["You're offline, so please use the call button now. I'll send this record as soon as you're connected.","Anda di luar talian, jadi sila guna butang panggilan sekarang. Rekod ini akan dihantar sebaik sahaja anda bersambung.","您目前离线，请立即使用呼叫按钮。连接后我会发送此记录。","オフラインのため、今すぐ呼び出しボタンを使用してください。接続後に記録を送信します。"],
+["Saved on your phone","Disimpan dalam telefon anda","已保存在您的手机上","スマートフォンに保存しました"],
+["No connection right now. Your report was saved at {0} and will send automatically, with that time, once you're connected. You can also ask a crew member to log it for you.","Tiada sambungan sekarang. Laporan anda disimpan pada {0} dan akan dihantar secara automatik dengan masa tersebut sebaik bersambung. Anda juga boleh minta anak kapal merekodkannya.","目前没有网络。您的报告已于 {0} 保存，连接后会按原时间自动发送。您也可以请机组代为记录。","現在接続がありません。報告は{0}に保存され、接続後にその時刻のまま自動送信されます。乗務員に登録を依頼することもできます。"],
+["We already know about this","Kami sudah mengetahuinya","我们已经知道这个问题","この問題は把握済みです"],
+["The {0} at seat {1} was logged by Engineering before departure ({2}) and is {3}. No new report is needed. Would you like the crew to find you another seat?","{0} di tempat duduk {1} telah direkodkan oleh Kejuruteraan sebelum berlepas ({2}) dan {3}. Tiada laporan baharu diperlukan. Mahu anak kapal carikan tempat duduk lain?","座位 {1} 的{0}已在起飞前由工程部记录（{2}），状态：{3}。无需再次报告。需要机组为您换座吗？","座席{1}の{0}は出発前に整備部門が記録済み（{2}）、状況：{3}。新たな報告は不要です。別の座席をご希望ですか？"],
+["reading light inoperative","lampu baca tidak berfungsi","阅读灯故障","読書灯の故障"],["ife screen intermittent","skrin hiburan terputus-putus","娱乐屏幕时好时坏","エンタメ画面の不具合"],["deferred, fix scheduled at nrt","ditangguhkan, dibaiki di NRT","已推迟，将在成田维修","保留中・成田で修理予定"],["deferred, part on order","ditangguhkan, alat ganti dipesan","已推迟，零件已订购","保留中・部品手配中"],
+["Back online. Sending {0} saved report(s) with the original time.","Kembali dalam talian. Menghantar {0} laporan tersimpan dengan masa asal.","已恢复连接，正在按原时间发送 {0} 份已保存的报告。","オンラインに戻りました。保存した報告{0}件を元の時刻で送信します。"],
+["reference sent by email","rujukan dihantar melalui e-mel","编号已通过邮件发送","受付番号をメールで送信"],["Logged for our weekly improvement review","Direkod untuk semakan penambahbaikan mingguan","已记录，用于每周改进审查","毎週の改善レビューに登録しました"],
+["Waiting for {0} to accept ownership","Menunggu {0} menerima tanggungjawab","等待{0}接手","{0}の受け付け待ち"],["AI triage done","Triage AI selesai","AI 分类完成","AI振り分け完了"],["owner: {0}","pemilik: {0}","负责部门：{0}","担当：{0}"],
+["Cabin crew alerted","Anak kapal dimaklumkan","已通知机组","客室乗務員に通知済み"],["Crew are checking your seat","Anak kapal sedang memeriksa tempat duduk anda","机组正在检查您的座位","乗務員が座席を確認中です"],["{0} accepted ownership","{0} telah menerima tanggungjawab","{0}已接手","{0}が担当を受け付けました"],["{0} will check it at the gate","{0} akan memeriksanya di pintu masuk","{0}将在登机口检查","{0}がゲートで確認します"],
+["You're now in {0}. {1}","Anda kini di {0}. {1}","您现在在 {0} 座位。{1}","現在の座席は{0}です。{1}"],["Engineering is preparing the repair","Kejuruteraan sedang menyediakan pembaikan","工程部正在准备维修","整備部門が修理を準備中です"],["Engineering accepted it","Kejuruteraan menerimanya","工程部已受理","整備部門が受理"],["part and technician ready","alat ganti dan juruteknik sedia","零件和技术人员已就绪","部品と技術者を手配済み"],
+["Done","Selesai","完成","完了"],["fixed during the flight","dibaiki semasa penerbangan","已在飞行中修复","飛行中に修理済み"],["fixed by {0}","dibaiki oleh {0}","由{0}修复","{0}が修理"],["case closed","kes ditutup","已结案","案件完了"],["Checked, closed","Diperiksa, ditutup","已检查，结案","確認済み・完了"],["Repair scheduled, seat blocked until fixed","Pembaikan dijadualkan, tempat duduk disekat sehingga dibaiki","已安排维修，修好前该座位停用","修理予定・修理まで座席は使用停止"],
+["Entertainment screen","Skrin hiburan","娱乐屏幕","エンターテインメント画面"],["Seat","Tempat duduk","座椅","座席"],["Light, power & USB","Lampu, kuasa & USB","灯光、电源和 USB","照明・電源・USB"],["Cleanliness & lavatory","Kebersihan & tandas","清洁和洗手间","清潔さ・化粧室"],["Meal & catering","Makanan & katering","餐食","お食事"],["Crew service","Perkhidmatan anak kapal","机组服务","乗務員のサービス"],["Temperature & air","Suhu & udara","温度和空气","温度・空気"],["Wi-Fi & connectivity","Wi-Fi & sambungan","Wi-Fi 和网络","Wi-Fi・接続"],["Safety / medical","Keselamatan / perubatan","安全 / 医疗","安全 / 体調"],["Suggestion / other","Cadangan / lain-lain","建议 / 其他","ご意見 / その他"],
+["Sorry about that! What's happening to it?","Maaf! Apa yang berlaku padanya?","很抱歉！屏幕出了什么问题？","申し訳ございません。どのような状態ですか？"],["Sorry to hear that. What's wrong with the seat?","Maaf mendengarnya. Apa masalah tempat duduk?","很抱歉。座椅有什么问题？","申し訳ございません。座席はどのような状態ですか？"],["Can you still use the seat?","Bolehkah anda masih menggunakan tempat duduk?","座椅还能使用吗？","座席はまだ使えますか？"],["Which one isn't working?","Yang mana tidak berfungsi?","哪个不能用？","どれが使えませんか？"],["What is the problem?","Apakah masalahnya?","是什么问题？","どのような問題ですか？"],["What happened with your meal?","Apa yang berlaku dengan makanan anda?","您的餐食有什么问题？","お食事に何がありましたか？"],
+["Thanks for telling us. Was it about response time, communication, or help with a request?","Terima kasih kerana memberitahu. Adakah ia tentang masa tindak balas, komunikasi, atau bantuan permintaan?","感谢告知。是关于响应时间、沟通，还是请求协助？","お知らせありがとうございます。対応の速さ、コミュニケーション、ご依頼への対応のどれですか？"],["Is it…","Adakah ia…","是…","どちらですか…"],["What's the issue?","Apakah isunya?","是什么问题？","どのような問題ですか？"],["Got it. Is this a problem to fix, or a suggestion?","Baik. Adakah ini masalah untuk dibaiki, atau cadangan?","明白。这是需要处理的问题还是建议？","承知しました。対応が必要な問題ですか、それともご意見ですか？"],
+["Black screen","Skrin hitam","黑屏","画面が真っ暗"],["Frozen","Tergantung","卡住了","フリーズ"],["Cracked","Retak","有裂痕","ひび割れ"],["No sound","Tiada bunyi","没有声音","音が出ない"],["Won't recline","Tidak boleh baring","无法后仰","リクライニングしない"],["Stuck reclined","Tersekat dalam keadaan baring","卡在后仰位置","倒れたまま戻らない"],["Tray table broken","Meja lipat rosak","小桌板坏了","テーブルが壊れている"],["Leg rest","Penyandar kaki","腿托","レッグレスト"],
+["Yes, but uncomfortable","Ya, tetapi tidak selesa","能，但不舒服","使えるが快適でない"],["No, it's unusable","Tidak, tidak boleh digunakan","不能，无法使用","いいえ、使えません"],["Reading light","Lampu baca","阅读灯","読書灯"],["USB / power socket","USB / soket kuasa","USB / 电源插座","USB・電源"],["Call button","Butang panggilan","呼叫按钮","呼び出しボタン"],
+["Lavatory","Tandas kotor","洗手间不干净","化粧室が汚れている"],["My seat area","Kawasan tempat duduk saya","我的座位区域","自分の座席周り"],["Galley area","Kawasan dapur","厨房区域","ギャレー周辺"],["Lavatory fault (flush / tap / lock)","Kerosakan tandas (pam / paip / kunci)","洗手间故障（冲水/水龙头/门锁）","化粧室の故障（水洗・蛇口・鍵）"],
+["Choice unavailable","Pilihan tiada","没有可选餐食","選択肢がない"],["Special meal missing","Makanan khas tiada","特殊餐未提供","特別食が届いていない"],["Quality issue","Isu kualiti","质量问题","品質の問題"],["Response time","Masa tindak balas","响应时间","対応の速さ"],["Communication","Komunikasi","沟通","コミュニケーション"],["Help with a request","Bantuan permintaan","请求协助","依頼への対応"],
+["Too cold","Terlalu sejuk","太冷","寒すぎる"],["Too warm","Terlalu panas","太热","暑すぎる"],["Stuffy / draught","Pengap / berangin","闷 / 有风","こもっている / 風が強い"],["Can't connect","Tidak dapat bersambung","无法连接","接続できない"],["Very slow","Sangat perlahan","非常慢","とても遅い"],["Login problem","Masalah log masuk","登录问题","ログインの問題"],["Problem","Masalah","问题","問題"],["Suggestion","Cadangan","建议","ご意見"],
+["Screen blank","Skrin kosong","屏幕黑屏","画面が映らない"],["Screen frozen","Skrin tergantung","屏幕卡住","画面のフリーズ"],["Screen cracked","Skrin retak","屏幕破裂","画面のひび割れ"],["No IFE audio","Tiada audio hiburan","娱乐系统没有声音","機内エンタメの音が出ない"],["Seat recline jammed","Penyandar tempat duduk tersekat","座椅后仰卡住","リクライニングの故障"],["Seat stuck reclined","Tempat duduk tersekat baring","座椅卡在后仰","座席が倒れたまま"],["Leg rest faulty","Penyandar kaki rosak","腿托故障","レッグレストの故障"],
+["Reading light out","Lampu baca tidak menyala","阅读灯不亮","読書灯がつかない"],["USB / power inoperative","USB / kuasa tidak berfungsi","USB / 电源不可用","USB・電源が使えない"],["Call button inoperative","Butang panggilan tidak berfungsi","呼叫按钮失灵","呼び出しボタンの故障"],["Lavatory untidy","Tandas tidak kemas","洗手间不整洁","化粧室の汚れ"],["Seat area untidy","Kawasan tempat duduk tidak kemas","座位区域不整洁","座席周りの汚れ"],["Galley area untidy","Kawasan dapur tidak kemas","厨房区域不整洁","ギャレー周辺の汚れ"],
+["Meal choice unavailable","Pilihan makanan tiada","没有可选餐食","食事の選択肢がない"],["Meal quality issue","Isu kualiti makanan","餐食质量问题","食事の品質"],["Crew response time","Masa tindak balas anak kapal","机组响应时间","乗務員の対応の速さ"],["Crew communication","Komunikasi anak kapal","机组沟通","乗務員のコミュニケーション"],["Cabin too cold","Kabin terlalu sejuk","客舱太冷","機内が寒い"],["Cabin too warm","Kabin terlalu panas","客舱太热","機内が暑い"],["Air stuffy / draught","Udara pengap / berangin","空气闷 / 有风","空気がこもる / 風が強い"],
+["Wi-Fi slow","Wi-Fi perlahan","Wi-Fi 很慢","Wi-Fiが遅い"],["Wi-Fi won't connect","Wi-Fi tidak bersambung","Wi-Fi 无法连接","Wi-Fiに接続できない"],["Wi-Fi login problem","Masalah log masuk Wi-Fi","Wi-Fi 登录问题","Wi-Fiのログイン問題"],["Other problem","Masalah lain","其他问题","その他の問題"],["Safety report: “{0}”","Laporan keselamatan: “{0}”","安全报告：“{0}”","安全に関する報告：「{0}」"],
+["Engineering","Kejuruteraan","工程部","整備部門"],["Cabin crew","Anak kapal","机组人员","客室乗務員"],["Customer Management","Pengurusan Pelanggan","客户管理部","カスタマーマネジメント部"],["Catering","Katering","餐饮部","ケータリング"],["In-flight Services","Perkhidmatan Dalam Penerbangan","机上服务部","機内サービス部"],["Group Digital IT","IT Digital Kumpulan","集团数字IT部","デジタルIT部"],["Group Safety & Security","Keselamatan Kumpulan","集团安全部","安全保安部"],["Process Owner","Pemilik Proses","流程负责人","プロセス責任者"],["Business Insights & Analytics","Analitik Perniagaan","业务分析部","ビジネス分析部"],
+["Goodwill voucher","Baucar muhibah","致歉代金券","お詫びのバウチャー"],["Enrich bonus points","Mata bonus Enrich","Enrich 奖励积分","Enrichボーナスポイント"],["Travel voucher","Baucar perjalanan","旅行代金券","旅行バウチャー"],["Higher-value recovery","Pampasan bernilai lebih tinggi","更高价值的补偿","より手厚いお詫び"],
+["Cabin crew are with you now.","Anak kapal kini bersama anda.","机组人员正在为您处理。","乗務員がただいま伺っています。"],["Cabin crew have seen your report and are coming to check.","Anak kapal telah melihat laporan anda dan akan datang memeriksa.","机组已看到您的报告，正前来查看。","乗務員が報告を確認し、これから伺います。"],
+["The cabin crew have handled your concern. Thank you for telling us.","Anak kapal telah menangani kebimbangan anda. Terima kasih kerana memberitahu.","机组已处理您的问题。感谢告知。","乗務員が対応しました。お知らせありがとうございました。"],["Crew fixed the issue at your seat.","Anak kapal telah membaiki isu di tempat duduk anda.","机组已在您的座位解决问题。","乗務員が座席で問題を解決しました。"],
+["Crew checked your seat and it seems to be working now. Reply in Mavis if it happens again.","Anak kapal telah memeriksa dan ia kelihatan berfungsi. Balas dalam Mavis jika berulang.","机组检查后发现现在似乎正常。如再次发生请在 Mavis 回复。","乗務員が確認したところ正常に動作しているようです。再発した場合はMavisでお知らせください。"],
+["Engineering has accepted the fault and has the part and a technician ready at the gate.","Kejuruteraan telah menerima kerosakan dan menyediakan alat ganti serta juruteknik di pintu masuk.","工程部已受理故障，零件和技术人员已在登机口待命。","整備部門が故障を受理し、ゲートに部品と技術者を手配しました。"],["Engineering has fixed the fault and signed it off.","Kejuruteraan telah membaiki dan mengesahkan kerosakan.","工程部已修复并签字确认。","整備部門が修理し、承認しました。"],
+["Engineering has scheduled the repair. The seat stays blocked until it is fixed.","Kejuruteraan telah menjadualkan pembaikan. Tempat duduk disekat sehingga dibaiki.","工程部已安排维修，修好前该座位停用。","整備部門が修理を予定しました。修理まで座席は使用停止です。"],["Engineering checked and fixed it at the gate.","Kejuruteraan telah memeriksa dan membaikinya di pintu masuk.","工程部已在登机口检查并修复。","整備部門がゲートで確認・修理しました。"],
+["Your case is now closed. Thank you for helping us improve.","Kes anda kini ditutup. Terima kasih kerana membantu kami menambah baik.","您的案件已结案。感谢您帮助我们改进。","案件は完了しました。改善へのご協力ありがとうございました。"],["Customer Management has reviewed your case. We are sorry for the inconvenience.","Pengurusan Pelanggan telah menyemak kes anda. Kami mohon maaf atas kesulitan.","客户管理部已审核您的案件。给您带来不便，深表歉意。","カスタマーマネジメント部が案件を確認しました。ご不便をおかけし申し訳ございません。"],
+["Customer Management is arranging a recovery offer for you.","Pengurusan Pelanggan sedang menyediakan tawaran pampasan untuk anda.","客户管理部正在为您安排补偿。","カスタマーマネジメント部がお詫びの品を手配しています。"],["A recovery offer has been added to your case.","Tawaran pampasan telah ditambah pada kes anda.","补偿已添加到您的案件。","お詫びの品が案件に追加されました。"],
+["Your report has been passed to Engineering so they can prepare before landing.","Laporan anda telah diserahkan kepada Kejuruteraan untuk persediaan sebelum mendarat.","您的报告已转交工程部，以便在降落前做好准备。","着陸前に準備できるよう、報告を整備部門に引き継ぎました。"],["Crew confirmed the fault. Engineering is preparing to fix it when we land.","Anak kapal mengesahkan kerosakan. Kejuruteraan bersedia membaikinya semasa mendarat.","机组已确认故障，工程部正准备在降落后维修。","乗務員が故障を確認しました。着陸後に整備部門が修理します。"],
+["Your safety report was received. The crew were alerted.","Laporan keselamatan anda diterima. Anak kapal telah dimaklumkan.","已收到您的安全报告，已通知机组。","安全に関する報告を受け付け、乗務員に知らせました。"],["The team handling your report can see it now.","Pasukan yang mengendalikan laporan anda kini boleh melihatnya.","处理您报告的团队现在可以看到。","担当チームが確認できるようになりました。"],
+["{0} has resolved your report.","{0} telah menyelesaikan laporan anda.","{0}已解决您的报告。","{0}が報告を解決しました。"],["{0} checked and could not find the problem. Thank you for reporting.","{0} telah memeriksa tetapi tidak menemui masalah. Terima kasih kerana melapor.","{0}已检查但未发现问题。感谢您的报告。","{0}が確認しましたが問題は見つかりませんでした。ご報告ありがとうございました。"],
+["{0} has taken ownership of your report.","{0} telah mengambil alih laporan anda.","{0}已接手您的报告。","{0}が報告の担当になりました。"],["Your report has been assigned to {0}.","Laporan anda telah diserahkan kepada {0}.","您的报告已分配给{0}。","報告は{0}に割り当てられました。"],["Customer Management has added a {0} to your case.","Pengurusan Pelanggan telah menambah {0} pada kes anda.","客户管理部已为您的案件添加{0}。","カスタマーマネジメント部が{0}を追加しました。"],
+["Your report is in the arrival pack. {0} will check it at the gate.","Laporan anda dalam pek ketibaan. {0} akan memeriksanya di pintu masuk.","您的报告已列入到达清单，{0}将在登机口检查。","報告は到着パックに含まれています。{0}がゲートで確認します。"],
+["You've been moved to seat {0}. The fault on seat {1} has still been sent to Engineering for repair.","Anda telah dipindahkan ke tempat duduk {0}. Kerosakan di tempat duduk {1} tetap dihantar kepada Kejuruteraan untuk dibaiki.","您已换到 {0} 座位。座位 {1} 的故障仍已转交工程部维修。","座席{0}に移動しました。座席{1}の故障は引き続き整備部門が修理します。"],
+["We've received your report ({0}).","Kami telah menerima laporan anda ({0}).","我们已收到您的报告（{0}）。","報告を受け付けました（{0}）。"],["Update on {0}","Kemas kini {0}","{0} 最新进展","{0}の更新"],["Report received","Laporan diterima","已收到报告","報告受付"],["Thanks. Which of these best describes it?","Terima kasih. Yang mana paling sesuai?","谢谢。以下哪项最符合您的情况？","ありがとうございます。どれが最も近いですか？"],["Would you like to add a short description? Type it below, or skip.","Mahu tambah penerangan ringkas? Taip di bawah, atau langkau.","要补充简单描述吗？请在下方输入，或跳过。","簡単な説明を追加しますか？下に入力するか、スキップしてください。"],["Thanks, noted.","Terima kasih, dicatat.","谢谢，已记录。","ありがとうございます。承りました。"],["I'll reply in {0} from now on.","Saya akan membalas dalam Bahasa Melayu mulai sekarang.","接下来我会用中文回复您。","これからは日本語でお答えします。"],["Photo added to {0}","Foto ditambah pada {0}","照片已添加到 {0}","{0}に写真を追加"]
+];
+const I18N={},I18NP={};
+['ms','zh','ja'].forEach((l,ix)=>{I18N[l]={};I18NP[l]=[];I18N_ROWS.forEach(r=>{const en=r[0],v=r[ix+1];if(en.includes('{0}')){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\d)\}/g,'(.+?)')+'$');I18NP[l].push([re,en,v])}else{I18N[l][en]=v;I18N[l][en.toLowerCase()]=v}})});
+function tr(s){const l=P&&P.lang;if(!l||l==='en'||s==null||s==='')return s;s=String(s);
+  if(I18N[l][s]!=null)return I18N[l][s];
+  for(const[re,en,v]of I18NP[l]){const m=s.match(re);if(m){const order=[...en.matchAll(/\{(\d)\}/g)].map(x=>+x[1]);let out=v;order.forEach((k,ix)=>{out=out.replace('{'+k+'}',tr(m[ix+1]))});return out}}
+  if(s.includes(' · '))return s.split(' · ').map(tr).join(' · ');
+  const pm=s.match(/^([^\p{L}\p{N}]+)(.+)$/u);if(pm)return pm[1]+tr(pm[2]);
+  if(I18N[l][s.toLowerCase()]!=null)return I18N[l][s.toLowerCase()];
+  return s}
+function detectLang(t){
+  if(/[\u3040-\u30ff]/.test(t)||/画面|座席|故障して|トイレ|壊れ|動かない|ください/.test(t))return'ja';
+  if(/[\u4e00-\u9fff]/.test(t))return'zh';
+  const w=t.toLowerCase();
+  const ms=(w.match(/\b(saya|tidak|tak|boleh|skrin|kerusi|tempat|duduk|tandas|kotor|rosak|ada|dengan|yang|makanan|tolong|sejuk|panas|lampu|berfungsi|sangat|ini|itu|kami|anak|kapal|bau|terbakar|asap|baring)\b/g)||[]).length;
+  const en=(w.match(/\b(the|my|is|isn't|not|doesn't|can't|won't|seat|screen|broken|working|please|there|it|and|light|toilet|dirty|food|smell)\b/g)||[]).length;
+  if(ms>=1&&ms>=en)return'ms';if(en>=1)return'en';return null}
+function setLang(l){P.lang=l;renderPhone();renderConsole()}
+function langSel(dark){return `<select class="langsel ${dark?'dark':''}" onchange="setLang(this.value)" title="Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${P.lang===k?'selected':''}>🌐 ${v}</option>`).join('')}</select>`}
+
 /* ===================== phone: chat engine ===================== */
-function freshPhone(seat){return{seat,screen:'scan',online:true,consent:false,msgs:[],draft:null,myRef:null,queue:[],emails:P?P.emails.filter(()=>false):[],typing:false,toast:null,detect:false}}
+function freshPhone(seat){return{seat,lang:P?P.lang:'en',screen:'scan',online:true,consent:false,msgs:[],draft:null,myRef:null,queue:[],emails:P?P.emails.filter(()=>false):[],typing:false,toast:null,detect:false}}
 function pushM(m){P.msgs.push(Object.assign({from:'m'},m))}
 async function say(m,delay=650){P.typing=true;renderPhone();await sleep(delay);P.typing=false;pushM(m);renderPhone()}
 function userSay(text,photo){P.msgs.push({from:'u',text,photo});renderPhone()}
+function pickPhoto(target,chipIdx=-1){if(!P.consent){say({text:'Please agree to the data notice first, then you can send a photo.'});return}P.photoTarget={target,chipIdx};document.getElementById('photoIn').click()}
+function clipPhoto(){if(P.draft){const li=lastChipIdx();pickPhoto('draft',li>=0&&P.msgs[li].kind==='photo'?li:-1)}else if(P.myRef&&byRef(P.myRef)&&isOpen(byRef(P.myRef)))pickPhoto('ticket');else pickPhoto('pending')}
+async function photoPicked(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||!P.photoTarget)return;const url=await readImg(f);const{target,chipIdx}=P.photoTarget;P.photoTarget=null;const ph={url,by:'passenger',t:S.now};
+  if(target==='draft'&&P.draft){if(chipIdx>=0)P.msgs[chipIdx].used=true;P.draft.photos.push(ph);P.draft.photoAsked=true;userSay('Photo attached',ph);await say({text:'Photo received ✓ The team fixing it will see it.'},400);if(chipIdx>=0)await askNext()}
+  else if(target==='ticket'){const tk=byRef(P.myRef);addTicketPhoto(tk,ph);if(P.screen==='chat'){userSay('Photo attached',ph);await say({text:`Added to ${tk.ref}. ${nextAction(tk).who==='—'?'Thanks!':nextAction(tk).who+' can see it now.'}`},400)}}
+  else{P.pendingPhoto=ph;userSay('Photo',ph);await say({text:"Thanks for the photo. What's the problem?",chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'})}}
+function addTicketPhoto(tk,ph){tk.photos.push(ph);tk.photo=true;if(!tk.vision&&VISION[tk.cat])tk.vision=VISION[tk.cat];log(tk,'Passenger','Added a photo from the tracker');toast('info','New passenger photo · '+tk.ref,`Shared with ${nextAction(tk).who==='—'?tk.dept:nextAction(tk).who}`);phoneToast('Photo added to '+tk.ref,'The team handling your report can see it now.');renderAll()}
 async function doScan(){if(P.detect)return;P.detect=true;renderPhone();await sleep(1000);P.detect=false;openChat()}
 function openChat(){P.screen='chat';if(!P.msgs.length){
   pushM({text:"Hey! I'm Mavis. I'm still learning, so I might get things wrong. I can log in-flight issues straight to the crew and our ground teams."});
@@ -617,36 +759,42 @@ function openChat(){P.screen='chat';if(!P.msgs.length){
 async function consent(i){P.msgs[i].used=true;P.consent=true;userSay('Agree & continue');await say({text:`Thanks! You're in seat ${P.seat} on ${FL.no} to ${FL.toCity}. What would you like to report?`,chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'});pushM({text:'Or just type it below.',small:true});renderPhone()}
 function lastChipIdx(){for(let i=P.msgs.length-1;i>=0;i--)if(P.msgs[i].chips&&!P.msgs[i].used)return i;return -1}
 async function chip(i,j){const m=P.msgs[i];if(m.used)return;m.used=true;const c=m.chips[j];const label=c.l||c;
-  if(m.kind==='cat'){userSay(label);await pickCat(c.k)}
+  if(m.kind==='cat'){userSay(label);const pt=P.pendingText||'';P.pendingText=null;await pickCat(c.k,'',pt)}
   else if(m.kind==='ans'){userSay(label);P.draft.ans.push(label);await askNext()}
-  else if(m.kind==='photo'){if(j===0)await addPhoto();else{userSay('Skip');await askNext()}}
+  else if(m.kind==='desc'){userSay(label);await askNext()}
+  else if(m.kind==='photo'){if(j===0){m.used=false;pickPhoto('draft',i)}else if(j===1)await addPhoto();else{userSay('Skip');await askNext()}}
   else if(m.kind==='known'){userSay(label);if(j===0){await say({text:"Done. I've asked the crew to find you another seat. They'll come to you shortly."});toast('info','Reseat request · '+P.seat,'Passenger asks to move (known defect, no new ticket)')}else await say({text:"No problem. Have a good flight! I'm here if anything else comes up."})}
   else if(m.kind==='more'){userSay(label);if(j===0){P.draft=null;await say({text:'Sure. What else would you like to report?',chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'})}else await say({text:"Thanks! You can follow your report from the tracker at any time."})}
 }
 function classify(text){for(const[k,re]of KEYW)if(re.test(text))return k;return null}
 async function sendText(){const inp=document.getElementById('chatIn');const text=inp.value.trim();if(!text)return;inp.value='';
   if(!P.consent){userSay(text);await say({text:'Please read and agree to the data notice above first, so I can file your report.'});return}
-  userSay(text);const k=classify(text);
+  const dl=detectLang(text);let switched=false;if(dl&&dl!==P.lang){P.lang=dl;switched=true}
+  userSay(text);if(switched){P.msgs[P.msgs.length-1].detected=dl;await say({text:`I'll reply in ${LANGS[dl]} from now on.`,small:true},300)}
+  const k=classify(text);
   if(k==='safety'){await safety(text);return}
   const li=lastChipIdx();
+  if(P.draft&&li>=0&&P.msgs[li].kind==='desc'){P.msgs[li].used=true;P.draft.text=text;await say({text:'Thanks, noted.'},350);await askNext();return}
   if(P.draft&&li>=0&&P.msgs[li].kind==='ans'){P.msgs[li].used=true;P.draft.ans.push(text);await askNext();return}
-  if(!k){P.draft={cat:'other',ans:[],text,photo:false};await say({text:CATS.other.q[0].q,chips:CATS.other.q[0].a,kind:'ans'});return}
+  if(!k){P.pendingText=text;await say({text:'Thanks. Which of these best describes it?',chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'});return}
   await pickCat(k,text);
 }
-async function pickCat(cat,text=''){
+async function pickCat(cat,text='',desc=''){
+  if(cat==='safety'){await safety(text||desc||'Safety concern');return}
   if(cat==='safety'){await safety(text||'Safety concern');return}
   const known=S.known.find(k=>k.seat===P.seat&&k.cat===cat);
   if(known){await say({card:'known',known,chips:['Ask crew to reseat me',"That's all, thanks"],kind:'known'});return}
-  P.draft={cat,ans:[],text,photo:false,photoAsked:false};
+  P.draft={cat,ans:[],text:text||desc,descAsked:!!(text||desc),photos:P.pendingPhoto?[P.pendingPhoto]:[],photoAsked:!!P.pendingPhoto};P.pendingPhoto=null;
   if(text)await say({text:`Got it. That sounds like a ${CATS[cat].label.toLowerCase()} issue.`},450);
   await askNext();
 }
 async function askNext(){const d=P.draft,c=CATS[d.cat];
   if(d.ans.length<Math.min(2,c.q.length)){const q=c.q[d.ans.length];await say({text:q.q,chips:q.a,kind:'ans'});return}
-  if(c.photo&&!d.photo&&!d.photoAsked){d.photoAsked=true;await say({text:'A photo helps the crew fix it faster. Want to add one?',chips:['📷 Add photo','Skip'],kind:'photo'});return}
+  if(!d.descAsked){d.descAsked=true;await say({text:'Would you like to add a short description? Type it below, or skip.',chips:['Skip'],kind:'desc'});return}
+  if(c.photo&&!d.photos.length&&!d.photoAsked){d.photoAsked=true;await say({text:'A photo helps the team fix it faster. Want to add one?',chips:['📷 Upload photo','🖼 Use sample photo','Skip'],kind:'photo'});return}
   await fileDraft();
 }
-async function addPhoto(){P.draft.photo=true;userSay('Photo attached',P.draft.cat);await say({text:'Photo received ✓'},400);await askNext()}
+async function addPhoto(){P.draft.photos.push({sample:P.draft.cat,by:'passenger'});userSay('Photo attached',P.draft.cat);await say({text:'Photo received ✓'},400);await askNext()}
 async function fileDraft(){
   const d=P.draft;
   if(!P.online){P.queue.push({...d,seat:P.seat,at:S.now});await say({card:'saved',at:S.now});P.draft=null;return}
@@ -655,8 +803,8 @@ async function fileDraft(){
 async function doFile(d,offlineAt){
   const dup=S.tickets.find(t=>isOpen(t)&&t.seat===(d.seat||P.seat)&&t.cat===d.cat);
   let tk;
-  if(dup){dup.reports++;dup.passenger=true;dup.isNew=true;log(dup,'AI triage',`Duplicate report merged (${dup.reports} reports now)`);tk=dup;flow(1);flow(2);flow(3)}
-  else tk=createTicket({cat:d.cat,ans:d.ans,seat:d.seat||P.seat,text:d.text,photo:d.photo,passenger:true,source:offlineAt?'Seat QR · offline save':'Seat QR · Mavis',created:offlineAt||S.now,offlineAt,contact:{name:'K. Lim',email:'k.lim•••@gmail.com',enrich:'Enrich Gold · MH•••4471'}});
+  if(dup){dup.reports++;dup.passenger=true;dup.passengerFacing=true;dup.isNew=true;(d.photos||[]).forEach(ph=>dup.photos.push(ph));dup.photo=dup.photos.length>0;log(dup,'AI triage',`Duplicate report merged (${dup.reports} reports now)`);tk=dup;flow(1);flow(2);flow(3)}
+  else tk=createTicket({cat:d.cat,ans:d.ans,seat:d.seat||P.seat,text:d.text,photos:d.photos||[],passenger:true,lang:P.lang,source:offlineAt?'Seat QR · offline save':'Seat QR · Mavis',created:offlineAt||S.now,offlineAt,contact:{name:'K. Lim',email:'k.lim•••@gmail.com',enrich:'Enrich Gold · MH•••4471'}});
   P.myRef=tk.ref;
   P.emails.unshift({ref:tk.ref,t:S.now,lines:[`We've received your report (${tk.desc}).`]});
   await say({card:'filed',ref:tk.ref,dup:!!dup},500);
@@ -668,13 +816,13 @@ async function safety(text){
   if(P.draft)P.draft=null;
   await say({card:'safety'},250);
   if(!P.online){P.queue.push({cat:'safety',ans:[],text,seat:P.seat,at:S.now});await say({text:"You're offline, so please use the call button now. I'll send this record as soon as you're connected."});return}
-  const tk=createTicket({cat:'safety',seat:P.seat,text,passenger:true,contact:{name:'K. Lim',email:'k.lim•••@gmail.com',enrich:'Enrich Gold · MH•••4471'}});
+  const tk=createTicket({cat:'safety',seat:P.seat,text,passenger:true,lang:P.lang,contact:{name:'K. Lim',email:'k.lim•••@gmail.com',enrich:'Enrich Gold · MH•••4471'}});
   P.myRef=tk.ref;P.emails.unshift({ref:tk.ref,t:S.now,lines:['Your safety report was received. The crew were alerted.']});
   await say({text:`I've alerted the cabin crew. Your reference is ${tk.ref}.`});
   renderAll();
 }
 async function toggleWifi(){P.online=!P.online;renderPhone();
-  if(P.online&&P.queue.length){const q=P.queue.splice(0);await say({text:`Back online. Sending ${q.length} saved report${q.length>1?'s':''} with the original time.`},500);
+  if(P.online&&P.queue.length){const q=P.queue.splice(0);await say({text:`Back online. Sending ${q.length} saved report(s) with the original time.`},500);
     for(const d of q){if(d.cat==='safety'){const tk=createTicket({cat:'safety',seat:d.seat,text:d.text,passenger:true,created:d.at,offlineAt:d.at,source:'Seat QR · offline save'});P.myRef=tk.ref;await say({card:'filed',ref:tk.ref})}else await doFile(d,d.at)}}}
 function openTracker(){P.screen='tracker';renderPhone()}
 function phoneToast(title,body){P.toast={title,body,id:Math.random()};renderPhone();const id=P.toast.id;setTimeout(()=>{if(P.toast&&P.toast.id===id){P.toast=null;renderPhone()}},3800)}
@@ -691,20 +839,20 @@ function photoSVG(cat){
   if(cat==='clean')return `<svg class="ph" width="150" height="96" viewBox="0 0 150 96"><rect width="150" height="96" fill="#d8dde3"/><rect x="40" y="30" width="70" height="50" rx="6" fill="#f3f5f7"/><circle cx="60" cy="50" r="6" fill="#b7a07a" opacity=".7"/><circle cx="85" cy="62" r="4" fill="#b7a07a" opacity=".6"/><text x="8" y="90" fill="#6b7280" font-size="8">IMG_2041.jpg</text></svg>`;
   return `<svg class="ph" width="150" height="96" viewBox="0 0 150 96"><rect width="150" height="96" fill="#2a2e36"/><rect x="25" y="12" width="100" height="62" rx="4" fill="#0e1117" stroke="#444"/><rect x="35" y="24" width="80" height="8" fill="#1e3a6e"/><rect x="35" y="38" width="36" height="26" fill="#22314f"/><rect x="77" y="38" width="38" height="26" fill="#22314f"/><path d="M60 40l10 22" stroke="#9fb3d9" stroke-width="1"/><text x="8" y="90" fill="#aab1bd" font-size="8">IMG_2041.jpg · frozen</text></svg>`;
 }
-function cardHTML(m,i){
-  if(m.card==='consent')return `<div class="card"><h4>🔒 How we use your data</h4><ul><li>We use your flight, seat and what you tell us only to fix this issue and improve our service.</li><li>Cabin crew see your seat and the issue. Your contact details stay with Customer Management.</li><li>Reports are kept for a limited time, in line with PDPA 2010.</li></ul><label><input type="checkbox" checked> Email me status updates</label><div class="row"><button class="chip" ${m.used?'disabled':''} onclick="consent(${i})" style="background:#0B2A5B;color:#fff;border-color:#0B2A5B">Agree &amp; continue</button><button class="chip" ${m.used?'disabled':''}>Full privacy notice ↗</button></div></div>`;
-  if(m.card==='filed')return `<div class="card filed"><div class="fc-top">✓ ${m.dup?'Added to an existing report':'Report filed'}</div><div class="fc-ref">Ref <b>${m.ref}</b></div><div class="fc-desc">${m.dup?'This was already reported from your seat, so I added yours to the same case. Repeat reports raise its priority with the ground team.':esc((byRef(m.ref)||{}).desc||'')+' · Seat '+P.seat}</div><button class="fc-btn" onclick="openTracker()">Track it here →</button><div class="fc-meta">✉ Confirmation emailed to k.lim•••@gmail.com</div><div class="fc-warn">Safety concern? Press the call button or tell crew now.</div></div>`;
-  if(m.card==='safety')return `<div class="card safety"><h4>⚠️ Please alert the crew now</h4><div class="bell"><span style="font-size:20px">🔔</span>Press the call button above your seat, or speak to the nearest crew member.</div><div style="font-size:12px;color:#5a2b33">I'm also sending a Critical alert to the cabin crew and Group Safety &amp; Security. The crew and existing safety procedures stay in charge.</div></div>`;
-  if(m.card==='saved')return `<div class="card saved"><h4>📥 Saved on your phone</h4><div style="font-size:12.5px;color:#5b4a20">No connection right now. Your report was saved at <b>${hm(m.at)}</b> and will send automatically, with that time, once you're connected. You can also ask a crew member to log it for you.</div></div>`;
-  if(m.card==='known')return `<div class="card known"><h4>✓ We already know about this</h4><div style="font-size:12.5px;color:#334">The ${esc(m.known.desc.toLowerCase())} at seat ${m.known.seat} was logged by Engineering before departure (${m.known.ref}) and is <b>${esc(m.known.note.toLowerCase())}</b>. No new report is needed. Would you like the crew to find you another seat?</div></div>`;
+function cardHTML(m,i){const T=x=>esc(tr(x));
+  if(m.card==='consent')return `<div class="card"><h4>🔒 ${T('How we use your data')}</h4><ul><li>${T('We use your flight, seat and what you tell us only to fix this issue and improve our service.')}</li><li>${T('Cabin crew see your seat and the issue. Your contact details stay with Customer Management.')}</li><li>${T('Reports are kept for a limited time, in line with PDPA 2010.')}</li></ul><label><input type="checkbox" checked> ${T('Email me status updates')}</label><div class="row"><button class="chip" ${m.used?'disabled':''} onclick="consent(${i})" style="background:#0B2A5B;color:#fff;border-color:#0B2A5B">${T('Agree & continue')}</button><button class="chip" ${m.used?'disabled':''}>${T('Full privacy notice ↗')}</button></div></div>`;
+  if(m.card==='filed')return `<div class="card filed"><div class="fc-top">✓ ${T(m.dup?'Added to an existing report':'Report filed')}</div><div class="fc-ref">${T('Ref')} <b>${m.ref}</b></div><div class="fc-desc">${m.dup?T('This was already reported from your seat, so I added yours to the same case. Repeat reports raise its priority with the ground team.'):T((byRef(m.ref)||{}).desc||'')+' · '+T('Seat '+P.seat)}</div><button class="fc-btn" onclick="openTracker()">${T('Track it here →')}</button><div class="fc-meta">✉ ${T('Confirmation emailed to k.lim•••@gmail.com')}</div><div class="fc-warn">${T('Safety concern? Press the call button or tell crew now.')}</div></div>`;
+  if(m.card==='safety')return `<div class="card safety"><h4>⚠️ ${T('Please alert the crew now')}</h4><div class="bell"><span style="font-size:20px">🔔</span>${T('Press the call button above your seat, or speak to the nearest crew member.')}</div><div style="font-size:12px;color:#5a2b33">${T("I'm also sending a Critical alert to the cabin crew and Group Safety & Security. The crew and existing safety procedures stay in charge.")}</div></div>`;
+  if(m.card==='saved')return `<div class="card saved"><h4>📥 ${T('Saved on your phone')}</h4><div style="font-size:12.5px;color:#5b4a20">${T(`No connection right now. Your report was saved at ${hm(m.at)} and will send automatically, with that time, once you're connected. You can also ask a crew member to log it for you.`)}</div></div>`;
+  if(m.card==='known')return `<div class="card known"><h4>✓ ${T('We already know about this')}</h4><div style="font-size:12.5px;color:#334">${T(`The ${m.known.desc.toLowerCase()} at seat ${m.known.seat} was logged by Engineering before departure (${m.known.ref}) and is ${m.known.note.toLowerCase()}. No new report is needed. Would you like the crew to find you another seat?`)}</div></div>`;
   return'';
 }
 function msgHTML(m,i){
-  if(m.from==='u')return `<div class="u-row"><div class="u-bub">${m.photo?`<span class="ph">${photoSVG(m.photo)}</span>`:''}${esc(m.text)}</div></div>`;
+  if(m.from==='u')return `<div class="u-row"><div class="u-bub">${m.photo?`<span class="ph">${typeof m.photo==='object'?photoView(m.photo,150,110):photoSVG(m.photo)}</span>`:''}${esc(tr(m.text))}${m.detected?`<span style="display:block;font-size:10px;opacity:.75;margin-top:3px">🌐 ${LANGS[m.detected]} detected</span>`:''}</div></div>`;
   let inner='';
-  if(m.text)inner+=`<div class="m-text" ${m.small?'style="font-size:12.5px;color:#777"':''}>${esc(m.text)}</div>`;
+  if(m.text)inner+=`<div class="m-text" ${m.small?'style="font-size:12.5px;color:#777"':''}>${esc(tr(m.text))}</div>`;
   if(m.card)inner+=cardHTML(m,i);
-  if(m.chips)inner+=`<div class="chips">${m.chips.map((c,j)=>`<button class="chip ${c.k==='safety'?'red':''}" ${m.used?'disabled':''} onclick="chip(${i},${j})">${esc(c.l||c)}</button>`).join('')}</div>`;
+  if(m.chips)inner+=`<div class="chips">${m.chips.map((c,j)=>`<button class="chip ${c.k==='safety'?'red':''}" ${m.used?'disabled':''} onclick="chip(${i},${j})">${esc(tr(c.l||c))}</button>`).join('')}</div>`;
   const showAv=!(i>0&&P.msgs[i-1].from==='m');
   return `<div class="m-row"><div class="av sm" style="${showAv?'':'visibility:hidden'}">${AV}</div><div class="m-body">${inner}</div></div>`;
 }
@@ -712,30 +860,34 @@ function sbar(dark){return `<div class="sbar ${dark?'dark':''}"><span id="ptime"
 function renderPhone(){
   const sc=document.getElementById('screen');let html='';
   if(P.screen==='scan'){
-    html=sbar(true)+`<div class="scan"><div class="cam"><div class="seatback"><div class="sb-screen">${FL.no} · KUL → NRT</div><div class="sb-tray"></div><div class="sb-pocket"><div class="sticker" onclick="doScan()">${qrSVG(FL.reg+P.seat)}<div><b>Scan to report an in-flight issue</b><small>Seat ${P.seat} · ${FL.reg}</small><small>Powered by Mavis</small></div></div></div></div><div class="frame"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
-    ${P.detect?`<div class="detect"><span style="font-size:20px">✓</span><div>QR detected · ${FL.reg} · Seat ${P.seat}<br><small style="font-weight:500;color:#556">Looking up today's flight… ${FL.no}</small></div></div>`:''}</div>
-    <div class="scan-foot"><b>Point your camera at the seat QR</b>No app and no typing. Your flight and seat fill in automatically.<br><button class="btn pri" style="margin-top:12px" onclick="doScan()">Tap to scan</button></div></div>`;
+    html=sbar(true)+`<div class="scan"><div class="cam"><div class="seatback"><div class="sb-screen">${FL.no} · KUL → NRT</div><div class="sb-tray"></div><div class="sb-pocket"><div class="sticker" onclick="doScan()">${qrSVG(FL.reg+P.seat)}<div><b>${esc(tr('Scan to report an in-flight issue'))}</b><small>${esc(tr('Seat '+P.seat))} · ${FL.reg}</small><small>${esc(tr('Powered by Mavis'))}</small></div></div></div></div><div class="frame"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+    ${P.detect?`<div class="detect"><span style="font-size:20px">✓</span><div>${esc(tr('QR detected'))} · ${FL.reg} · ${esc(tr('Seat '+P.seat))}<br><small style="font-weight:500;color:#556">${esc(tr("Looking up today's flight…"))} ${FL.no}</small></div></div>`:''}</div>
+    <div class="scan-foot"><b>${esc(tr('Point your camera at the seat QR'))}</b>${esc(tr('No app and no typing. Your flight and seat fill in automatically.'))}<br><button class="btn pri" style="margin-top:12px" onclick="doScan()">${esc(tr('Tap to scan'))}</button></div></div>`;
   } else if(P.screen==='chat'){
-    html=sbar(false)+`<div class="mv"><div class="mv-head"><span class="kb">⋮</span><div class="av">${AV}</div><b>Mavis</b><span class="sp"></span>${P.myRef?`<button class="trackpill" onclick="openTracker()">Track ${P.myRef}</button>`:''}<button class="ic" title="Minimise">—</button><button class="ic" onclick="P.screen='scan';renderPhone()" title="Close">✕</button></div>
-    <div class="ctx">✈︎ <b>${FL.no}</b> · KUL→NRT · Seat <b>${P.seat}</b> · ${FL.reg}<span>auto-filled from QR</span></div>
-    <div class="msgs" id="msgs"><div class="day">Today</div>${P.msgs.map(msgHTML).join('')}${P.typing?`<div class="m-row"><div class="av sm">${AV}</div><div class="typing"><i></i><i></i><i></i></div></div>`:''}</div>
-    <div class="composer"><button class="clip" title="Add photo" onclick="if(P.draft&&CATS[P.draft.cat].photo&&!P.draft.photo){const li=lastChipIdx();if(li>=0)P.msgs[li].used=true;addPhoto()}">📎</button><input id="chatIn" placeholder="Message..." autocomplete="off" onkeydown="if(event.key==='Enter')sendText()" oninput="this.nextElementSibling.classList.toggle('on',!!this.value)"><button class="send" onclick="sendText()">↑</button></div><div class="privacy">Privacy</div></div>`;
+    html=sbar(false)+`<div class="mv"><div class="mv-head"><span class="kb">⋮</span><div class="av">${AV}</div><b>Mavis</b><span class="sp"></span>${P.myRef?`<button class="trackpill" onclick="openTracker()">${esc(tr('Track '+P.myRef))}</button>`:''}<button class="ic" title="Minimise">—</button><button class="ic" onclick="P.screen='scan';renderPhone()" title="Close">✕</button></div>
+    <div class="ctx">✈︎ <b>${FL.no}</b> · KUL→NRT · <b>${esc(tr('Seat '+P.seat))}</b> · ${FL.reg}<span>${esc(tr('auto-filled from QR'))}</span></div>
+    <div class="msgs" id="msgs"><div class="day">${esc(tr('Today'))}</div>${P.msgs.map(msgHTML).join('')}${P.typing?`<div class="m-row"><div class="av sm">${AV}</div><div class="typing"><i></i><i></i><i></i></div></div>`:''}</div>
+    <div class="composer"><button class="clip" title="Upload a photo" onclick="clipPhoto()">📷</button><input id="chatIn" placeholder="${esc(tr('Message...'))}" autocomplete="off" onkeydown="if(event.key==='Enter')sendText()" oninput="this.nextElementSibling.classList.toggle('on',!!this.value)"><button class="send" onclick="sendText()">↑</button></div><div class="privacy">${esc(tr('Privacy'))}</div></div>`;
   } else {
     const tk=byRef(P.myRef);
     if(!tk){P.screen='chat';return renderPhone()}
-    const stage={review:1,reviewed:1,logged:1,crew:2,acked:2,dept:2,engineering:2,accepted:2,resolved:3,closed:3,deferred:3}[tk.status];
-    const sub=[`${hm(tk.created)} · reference sent by email`,tk.status==='logged'?'Logged for our weekly improvement review':stage>=1?'AI triage done'+(['review','reviewed'].includes(tk.status)?', with Customer Management':''):'',
-      ({crew:'Cabin crew alerted',acked:'Crew are checking your seat',dept:`${tk.dept} will check at the gate`,engineering:(tk.reseat?`You're now in ${tk.reseat}. `:'')+'Engineering is preparing a fix',accepted:(tk.reseat?`You're now in ${tk.reseat}. `:'')+'Part reserved, fix ready at the gate'})[tk.status]||(stage>2?'Done':''),
-      tk.status==='resolved'?`${hm(tk.resolvedAt||tk.statusAt)} · ${tk.inflight?'fixed during the flight':'fixed'}`:tk.status==='closed'?'Checked, closed':tk.status==='deferred'?'Repair scheduled, seat blocked until fixed':''];
-    const steps=['Filed','Under review','Crew / engineering','Resolved'];
-    html=sbar(false)+`<div class="trk"><div class="trk-head"><button onclick="P.screen='chat';renderPhone()">‹ Chat</button><b>Track your report</b></div>
-    <div class="tcard"><div class="tsub">Reference</div><div class="tref">${tk.ref}</div><div class="tsub">${esc(tk.desc)} · Seat ${tk.loc} · ${FL.no}${tk.reports>1?` · ${tk.reports} reports merged`:''}</div>
-    <ul class="tl">${steps.map((s,i)=>`<li class="${i<stage||(i===3&&stage===3)?'done':i===stage?'now':''}"><span class="dot">${i<stage||(i===3&&stage===3)?'✓':''}</span><b>${s}</b><small>${esc(sub[i]||'')}</small></li>`).join('')}</ul></div>
-    ${tk.comp&&!tk.comp.pending?`<div class="voucher"><small>Service recovery · Tier ${tk.comp.tier}</small><b>${tk.comp.label}</b><code>${tk.comp.code}</code> <small style="margin-left:6px">Sorry for the trouble.</small></div>`:''}
-    <div class="tcard"><div class="k">Email updates (${P.emails.filter(e=>e.ref===tk.ref).length})</div>${P.emails.filter(e=>e.ref===tk.ref).map(e=>`<div class="mail"><div class="mt"><span>To k.lim•••@gmail.com</span><span>${hm(e.t)}${e.combined?' · combined':''}</span></div><ul>${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}<div class="tsub" style="margin-top:6px">Changes within 15 minutes go out as one email.</div></div>
-    <button class="btn" style="width:100%" onclick="P.screen='chat';renderPhone()">Report another issue</button></div>`;
+    const stage={review:1,reviewed:2,logged:1,crew:2,acked:2,dept:2,engineering:2,accepted:2,resolved:3,closed:3,deferred:3}[tk.status];
+    const na=nextAction(tk);const rs=tk.reseat?`You're now in ${tk.reseat}. `:'';
+    const s2=({crew:'Cabin crew alerted',acked:'Crew are checking your seat',reviewed:`${tk.dept} accepted ownership`,dept:`${tk.dept} will check it at the gate`,engineering:rs+'Engineering is preparing the repair',accepted:rs+'Engineering accepted it · part and technician ready'})[tk.status]||(stage>2?'Done':'');
+    const sub=[`${hm(tk.created)} · reference sent by email`,tk.status==='logged'?'Logged for our weekly improvement review':tk.status==='review'?`Waiting for ${tk.dept} to accept ownership`:'AI triage done · owner: '+tk.dept,s2,
+      tk.status==='resolved'?`${hm(tk.resolvedAt||tk.statusAt)} · ${tk.inflight?'fixed during the flight':'fixed by '+tk.dept}${tk.cmClosed?' · case closed':''}`:tk.status==='closed'?'Checked, closed':tk.status==='deferred'?'Repair scheduled, seat blocked until fixed':''];
+    const steps=['Filed','Under review',['crew','acked'].includes(tk.status)?'With cabin crew':'With '+tk.dept,'Resolved'];
+    html=sbar(false)+`<div class="trk"><div class="trk-head"><button onclick="P.screen='chat';renderPhone()">${esc(tr('‹ Chat'))}</button><b>${esc(tr('Track your report'))}</b></div>
+    <div class="tcard"><div class="tsub">${esc(tr('Reference'))}</div><div class="tref">${tk.ref}</div><div class="tsub">${esc(tr(tk.desc))} · ${esc(tr('Seat '+tk.loc))} · ${FL.no}${tk.reports>1?' · '+esc(tr(tk.reports+' reports merged')):''}</div>
+    <div style="display:flex;gap:8px;margin:10px 0 4px;font-size:12px"><div style="flex:1;background:#f4f7fc;border-radius:10px;padding:7px 9px"><div class="tsub" style="margin:0">${esc(tr('Owner'))}</div><b>${OWN[tk.dept]?.icon||''} ${esc(tr(tk.dept))}</b></div><div style="flex:1;background:#f4f7fc;border-radius:10px;padding:7px 9px"><div class="tsub" style="margin:0">${esc(tr('Now with'))}</div><b>${esc(tr(na.who==='—'?'Closed':na.who))}</b></div></div>
+    <ul class="tl">${steps.map((s,i)=>`<li class="${i<stage||(i===3&&stage===3)?'done':i===stage?'now':''}"><span class="dot">${i<stage||(i===3&&stage===3)?'✓':''}</span><b>${esc(tr(s))}</b><small>${esc(tr(sub[i]||''))}</small></li>`).join('')}</ul>
+    <div class="tsub" style="margin:2px 0 6px">${esc(tr('Photos ('+tk.photos.length+')'))}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${tk.photos.map(ph=>photoView(ph,64,48)).join('')}</div>
+    ${isOpen(tk)||!tk.cmClosed?`<button class="btn sm" style="margin-top:8px" onclick="pickPhoto('ticket')">📷 ${esc(tr('Add a photo to this report'))}</button>`:''}</div>
+    ${tk.comp&&!tk.comp.none&&!tk.comp.pending?`<div class="voucher"><small>${esc(tr('From Customer Management'))}</small><b>${esc(tr(tk.comp.label))}</b><code>${tk.comp.code}</code> <small style="margin-left:6px">${esc(tr('Sorry for the trouble.'))}</small></div>`:''}
+    <div class="tcard"><div class="k">${esc(tr('Email updates ('+P.emails.filter(e=>e.ref===tk.ref).length+')'))}</div>${P.emails.filter(e=>e.ref===tk.ref).map(e=>`<div class="mail"><div class="mt"><span>${esc(tr('To k.lim•••@gmail.com'))}</span><span>${hm(e.t)}${e.combined?' · '+esc(tr('combined')):''}</span></div><ul>${e.lines.map(l=>`<li>${esc(tr(l))}</li>`).join('')}</ul></div>`).join('')}<div class="tsub" style="margin-top:6px">${esc(tr('You get an update whenever any team acts on your report. Changes within 15 minutes go out as one email.'))}</div></div>
+    <button class="btn" style="width:100%" onclick="P.screen='chat';renderPhone()">${esc(tr('Report another issue'))}</button></div>`;
   }
-  if(P.toast)html+=`<div class="ptoast"><div class="pi">✉</div><div><b>${esc(P.toast.title)}</b><span>${esc(P.toast.body)}</span></div></div>`;
+  if(P.toast)html+=`<div class="ptoast"><div class="pi">✉</div><div><b>${esc(tr(P.toast.title))}</b><span>${esc(tr(P.toast.body))}</span></div></div>`;
   const prevVal=document.getElementById('chatIn')?.value||'';const hadFocus=document.activeElement?.id==='chatIn';
   sc.innerHTML=html;
   const ms=document.getElementById('msgs');if(ms)ms.scrollTop=ms.scrollHeight;
@@ -744,23 +896,23 @@ function renderPhone(){
 
 /* ===================== console render ===================== */
 function prioPill(p){return `<span class="pill ${p}">${p==='Critical'?'⚠ ':''}${p}</span>`}
-function stPill(tk){return `<span class="st ${tk.status}">${tk.unverified&&tk.status==='engineering'?'Unverified High · Eng':STL[tk.status]}</span>`}
+function stPill(tk){const w=['resolved','deferred'].includes(tk.status)&&needsComp(tk)&&(!tk.comp||tk.comp.pending);return `<span class="st ${tk.status}">${tk.unverified&&tk.status==='engineering'?'Unverified High · Eng':tk.status==='dept'?'At turnaround · '+tk.dept:STL[tk.status]}${w?' · CM decision':''}${tk.cmClosed&&tk.status==='resolved'?' · closed':''}</span>`}
 function slaHTML(tk){const s=sla(tk);if(!s)return'<span class="muted">n/a</span>';return `<span class="sla" data-s="${s.start}" data-d="${s.due}"><i></i></span><span class="cd" data-due="${s.due}"></span><div class="muted" style="font-size:10.5px">${s.label} · ${hm(s.due)}</div>`}
-function alerts(){const ph=phase();const all=S.tickets.filter(t=>['Critical','High'].includes(t.priority)&&['crew','acked'].includes(t.status)).sort((a,b)=>PRI_ORDER[a.priority]-PRI_ORDER[b.priority]||a.created-b.created);
+function alerts(){const ph=phase();const all=S.tickets.filter(t=>(['Critical','High'].includes(t.priority)||t.dept==='Cabin crew')&&['crew','acked'].includes(t.status)).sort((a,b)=>PRI_ORDER[a.priority]-PRI_ORDER[b.priority]||a.created-b.created);
   const shown=ph.quiet?all.filter(t=>t.priority==='Critical'):all;return{shown,held:all.length-shown.length}}
 const VIEWS={
   crew:{icon:'📱',title:'Cabin crew · Crew tablet',sub:'In flight · High & Critical alerts only',role:'crew',fn:()=>twinTab()},
-  cs:{icon:'🎧',title:'Customer Service · Customer Management',sub:'Passenger cases, updates & service recovery',role:'cm',fn:()=>csView()},
+  cs:{icon:'🎧',title:'Customer Management · Service recovery',sub:'Passenger cases, updates & service recovery',role:'cm',fn:()=>csView()},
   eng:{icon:'🔧',title:'Engineering · Maintenance control',sub:'Defect logs, parts & gate readiness',role:'eng',fn:()=>engView()},
-  ground:{icon:'🧳',title:'Ground teams · Arrival pack',sub:'Cleaning, Catering & other departments',role:'ground',fn:()=>packTab()},
+  ground:{icon:'🧳',title:'Other departments',sub:'Catering, In-flight Services, IT, Safety',role:'ground',fn:()=>groundView()},
   track:{icon:'📊',title:'Tracking · Process Owner',sub:'End-to-end status, targets & trends',role:'po',fn:()=>trackView()}};
 const vRole=()=>VIEWS[S.view].role;
-function viewCounts(){const al=alerts();return{crew:[al.shown.length,1],cs:[S.tickets.filter(t=>t.status==='review'||(t.status==='resolved'&&!t.cmClosed)||(t.verified&&!t.comp&&t.priority!=='Critical'&&t.status!=='closed')).length,0],
-  eng:[S.tickets.filter(t=>t.status==='engineering').length,1],ground:[S.tickets.filter(t=>t.status==='dept').length,0],track:[S.tickets.filter(t=>{const s=sla(t);return s&&S.now>s.due}).length,1]}}
+function viewCounts(){const al=alerts();return{crew:[al.shown.length,1],cs:[S.tickets.filter(t=>['resolved','deferred'].includes(t.status)&&needsComp(t)&&!t.comp).length,1],
+  eng:[S.tickets.filter(t=>t.status==='engineering'||(t.dept==='Engineering'&&t.status==='review')).length,1],ground:[S.tickets.filter(t=>GD.includes(t.dept)&&['review','reviewed','dept'].includes(t.status)).length,0],track:[S.tickets.filter(t=>{const s=sla(t);return s&&S.now>s.due}).length,1]}}
 function setView(v){S.view=v;S.drawer=null;S.modal=null;renderConsole()}
 function renderConsole(){
   const el=document.getElementById('console');const sc=el.querySelector('.c-body')?.scrollTop||0;const ds=el.querySelector('.drawer')?.scrollTop||0;
-  const V=VIEWS[S.view];const vc=viewCounts();const lab={crew:'alerts',cs:'to action',eng:'to accept',ground:'at turnaround',track:'overdue'};
+  const V=VIEWS[S.view];const vc=viewCounts();const lab={crew:'to action',cs:'to decide',eng:'to action',ground:'to action',track:'overdue'};
   let body=V.fn();
   el.innerHTML=`<div class="c-head"><div class="c-title"><div class="ci">${V.icon}</div><div><b>${V.title}</b><small>${V.sub} · ${FL.no} · ${FL.reg}</small></div></div>
   <div class="vswitch"><span class="lbl">Interface</span><select onchange="setView(this.value)">${Object.entries(VIEWS).map(([k,v])=>`<option value="${k}" ${S.view===k?'selected':''}>${v.icon}  ${v.title}${vc[k][0]?`  (${vc[k][0]} ${lab[k]})`:''}</option>`).join('')}</select></div>
@@ -778,7 +930,7 @@ function twinTab(){
   if(al.held)alertBox+=`<div class="quietbar">🤫 Crew quiet period (${ph.l.split(' ·')[0].toLowerCase()}): ${al.held} non-safety alert${al.held>1?'s':''} held, delivered afterwards.</div>`;
   if(a){const acked=a.status==='acked';
     alertBox+=`<div class="alert ${a.priority}"><div class="a-top">${prioPill(a.priority)}<b>Seat ${a.loc}</b><span class="muted">· ${a.ref}</span><span class="src">${esc(a.source)}${a.photo?' · 📷 photo':''}${a.reports>1?` · ${a.reports} reports`:''}</span></div>
-    <div class="a-desc">${esc(a.desc)}</div><div class="a-why">AI: ${esc(a.why[0]||'')}</div>
+    <div class="a-desc">${esc(a.desc)}</div><div class="a-why">AI: ${esc(a.why[0]||'')}</div><div class="a-why" style="margin-top:4px"><b>Responsible now:</b> Cabin crew · <b>Accountable owner:</b> ${ownLabel(a.dept)}</div>
     ${a.priority==='Critical'?`<div class="a-why" style="color:#8c1d18;margin-top:4px">Group Safety &amp; Security notified. Follow existing safety procedures. ${a.realert?'<b>Re-alerted to the senior cabin crew member.</b>':''}</div>`:''}
     <div class="a-timer">${acked?(a.priority==='Critical'?`Acknowledged ${hm(a.ackedAt)} · safety procedure in progress`:`Verify before top of descent (${hm(FL.tod)}) <b data-due="${FL.tod}"></b>`):`Acknowledge within ${a.priority==='Critical'?'2':'10'} min <b data-due="${a.ackDue}"></b>`}</div>
     <div class="a-actions">${!acked?`<button class="btn ${a.priority==='Critical'?'danger':'pri'}" onclick="ack('${a.id}')">✓ Acknowledge</button>`:
@@ -790,8 +942,10 @@ function twinTab(){
   const cnt=st=>SEATLIST.filter(s=>seatState(s.id)===st).length;
   return `<div class="fstrip"><div><div class="k">Flight</div><b>${FL.no}</b><div class="v">KUL → NRT</div></div><div><div class="k">Aircraft</div><b>${FL.reg}</b><div class="v">${FL.type} · 9 crew</div></div><div><div class="k">Phase</div><span class="phase ${ph.quiet?'quiet':ph.k==='gate'?'gate':''}">${ph.l}</span></div><div><div class="k">Top of descent</div><b>${hm(FL.tod)}</b><div class="v cd" data-due="${FL.tod}"></div></div><div><div class="k">ETA</div><b>${hm(FL.eta)}</b><div class="v cd" data-due="${FL.eta}"></div></div><div><div class="k">Arrival pack</div><b>${hm(FL.eta-3600)}</b><div class="v">${S.pack.sentAt?'✓ Sent '+hm(S.pack.sentAt):'Auto at ETA−60'}</div></div></div>
   <div class="prog"><div class="bar"></div><div class="fill" style="width:${pct(n)}%"></div><span class="plane" style="left:${pct(n)}%">✈︎</span>${[[FL.eta-3600,'ETA−60 · pack',0],[FL.tod,'Top of descent',0],[FL.eta-1200,'ETA−20',1]].map(([x,l,up])=>`<span class="mk" style="left:${pct(x)}%"><span style="${up?'top:-14px':''}">${l}</span></span>`).join('')}</div>
-  <div class="grid2"><div class="panel"><h3>🔔 Crew alerts <span class="r muted" style="font-size:11px;font-weight:600">High &amp; Critical only</span></h3>${alertBox}</div>
-  <div class="panel"><h3>🛠 Pre-flight sync: known defects <button class="btn sm r" onclick="S.modal={type:'log'};renderConsole()">+ Log for a passenger</button></h3>${S.known.map(k=>`<div class="kd"><span class="sw" style="background:var(--red)"></span><div><b>${k.seat}</b> · ${esc(k.desc)}<div class="muted" style="font-size:11.5px">${k.ref} · ${esc(k.note)}. Mavis answers this instantly, so no duplicate ticket.</div></div></div>`).join('')}
+  ${al.held?`<div class="quietbar" style="margin-top:14px">🤫 Crew quiet period: ${al.held} non-safety item${al.held>1?'s':''} held, delivered afterwards.</div>`:''}
+  <div class="sech"><h3>📱 Cabin crew cases</h3><small>High &amp; Critical reports plus cleanliness &amp; tidiness, which the crew sort out in flight · resolved cases update every dashboard at once</small></div>
+  ${caseTable(S.tickets.filter(t=>['crew','acked'].includes(t.status)||t.dept==='Cabin crew'||t.inflight||t.defect),'crew')}
+  <div class="grid2" style="grid-template-columns:1fr"><div class="panel"><h3>🛠 Pre-flight sync: known defects <button class="btn sm r" onclick="S.modal={type:'log'};renderConsole()">+ Log for a passenger</button></h3>${S.known.map(k=>`<div class="kd"><span class="sw" style="background:var(--red)"></span><div><b>${k.seat}</b> · ${esc(k.desc)}<div class="muted" style="font-size:11.5px">${k.ref} · ${esc(k.note)}. Mavis answers this instantly, so no duplicate ticket.</div></div></div>`).join('')}
   <div class="counts"><div><b style="color:var(--green)">${cnt('green')}</b><small>No issue</small></div><div><b style="color:var(--orange)">${cnt('orange')+cnt('crit')}</b><small>Awaiting check</small></div><div><b style="color:var(--red)">${cnt('red')}</b><small>Confirmed defect</small></div><div><b style="color:var(--fixed)">${cnt('blue')}</b><small>Fixed / in work</small></div></div></div></div>
   <div class="mapcard"><h3 style="margin:0;font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap">Cabin digital twin · live seat map<span class="legend"><span><i style="background:#cfe9d8"></i>No issue</span><span><i style="background:var(--orange)"></i>Reported, awaiting check</span><span><i style="background:var(--red)"></i>Confirmed defect</span><span><i style="background:var(--fixed)"></i>Fixed / in work</span><span><i style="background:var(--crit);outline:2px solid #ffb3bd"></i>Critical</span></span></h3>
   ${cabinSVG()}${seatInfo()}</div>`;
@@ -828,56 +982,97 @@ function kpiData(){const T_=S.tickets;const open=T_.filter(isOpen);const overdue
 function ticketTable(){const{overdue}=kpiData();const f=S.filter;let rows=S.tickets.filter(t=>f==='All'||t.priority===f||(f==='Overdue'&&overdue.includes(t))||(f==='Open'&&isOpen(t)));
   rows.sort((a,b)=>(isOpen(b)-isOpen(a))||PRI_ORDER[a.priority]-PRI_ORDER[b.priority]||b.created-a.created);
   return `<div class="filters">${['All','Open','Critical','High','Normal','Low','Overdue'].map(x=>`<button class="fchip ${f===x?'on':''}" onclick="S.filter='${x}';renderConsole()">${x}</button>`).join('')}<span class="muted" style="margin-left:auto;font-size:11.5px">Click a row for the full case</span></div>
-  <table><thead><tr><th>Priority</th><th>Ref</th><th>Location</th><th>Issue</th><th>Status</th><th>Owner</th><th>Target</th><th>Source</th></tr></thead><tbody>
-  ${rows.map(t=>`<tr class="rowc ${t.isNew?'new':''}" onclick="S.drawer='${t.id}';renderConsole()"><td>${t.triaging?'<span class="triaging">AI triage…</span>':prioPill(t.priority)}</td><td><b>${t.ref}</b>${t.passenger?' <span title="Your demo passenger">👤</span>':''}</td><td>${t.loc}</td><td>${esc(t.desc)}${t.reports>1?` <span class="tag">${t.reports} reports</span>`:''}${t.photo?' 📷':''}${t.addon?' <span class="tag warn">add-on</span>':''}${t.reseat?` <span class="tag">reseated → ${t.reseat}</span>`:''}</td><td>${stPill(t)}</td><td>${esc(t.owner)}</td><td style="min-width:120px">${slaHTML(t)}</td><td class="muted" style="font-size:11.5px">${esc(t.source.replace('Seat QR · ',''))}</td></tr>`).join('')}</tbody></table>`}
+  <table><thead><tr><th>Priority</th><th>Ref</th><th>Location</th><th>Issue</th><th>Status</th><th>Accountable owner</th><th>Next action</th><th>Target</th></tr></thead><tbody>
+  ${rows.map(t=>`<tr class="rowc ${t.isNew?'new':''}" onclick="S.drawer='${t.id}';renderConsole()"><td>${t.triaging?'<span class="triaging">AI triage…</span>':prioPill(t.priority)}</td><td><b>${t.ref}</b>${t.passenger?' <span title="Your demo passenger">👤</span>':''}</td><td>${t.loc}</td><td>${esc(t.desc)}${t.reports>1?` <span class="tag">${t.reports} reports</span>`:''}${t.photo?' 📷':''}${t.addon?' <span class="tag warn">add-on</span>':''}${t.reseat?` <span class="tag">reseated → ${t.reseat}</span>`:''}</td><td>${stPill(t)}</td><td>${ownLabel(t.dept)}</td><td style="font-size:11.5px"><b>${esc(nextAction(t).who)}</b><div class="muted">${esc(nextAction(t).what)}</div></td><td style="min-width:120px">${slaHTML(t)}</td></tr>`).join('')}</tbody></table>`}
+function pendingHTML(t,view){const L=S.landed;const b=(c,fn,l)=>`<button class="btn sm ${c}" onclick="${fn}">${l}</button>`;const sl=sla(t);const due=()=>sl?`<div class="cd muted" data-due="${sl.due}" style="font-size:10.5px"></div>`:'';let h='';const txt=x=>`<span class="muted" style="font-size:11px">${x}</span>`;
+  if(view==='crew'){
+    if(t.status==='crew')h=phase().quiet&&t.priority!=='Critical'?txt('Held · crew quiet period'):b(t.priority==='Critical'?'danger':'pri',`ack('${t.id}')`,'✓ Acknowledge');
+    else if(t.status==='acked'){if(t.priority==='Critical')h=b('pri',`resolveFlight('${t.id}','Handled under existing safety procedure')`,'Handled (safety procedure)');
+      else if(t.cat==='clean')h=b('pri',`resolveFlight('${t.id}','Cleaned and tidied by cabin crew during the flight')`,'🧼 Cleaned / tidied')+b('',`notFound('${t.id}')`,'Not found');
+      else h=b('pri',`resolveFlight('${t.id}','Fixed at seat by cabin crew')`,'Fixed in flight')+b('',`S.modal={type:'defect',id:'${t.id}',reseat:true};renderConsole()`,'💺 Reseat + report defect')+b('',`S.modal={type:'defect',id:'${t.id}'};renderConsole()`,'📷 Confirm defect')+b('ghost',`notFound('${t.id}')`,'Not reproducible')}
+  } else if(view==='eng'){
+    if(t.status==='review')h=b('pri',`ownerAccept('${t.id}')`,'Accept ownership');
+    else if(t.status==='engineering')h=b('pri',`engAccept('${t.id}')`,'Accept defect + assign part');
+    else if(t.status==='accepted')h=(L?b('pri',`engFix('${t.id}')`,'Mark fixed &amp; sign off'):txt('Fix at the gate after landing')+'<br>')+b('',`engDefer('${t.id}')`,'Defer repair');
+    else if(['reviewed','dept'].includes(t.status))h=L?b('pri',`deptFix('${t.id}',true)`,'Fixed &amp; signed off')+b('',`deptFix('${t.id}',false)`,'Not found'):txt('Check at the gate after landing');
+    else if(['crew','acked'].includes(t.status))h=txt('Waiting for crew to verify in flight');
+  } else if(view==='cs'){
+    if(['resolved','deferred'].includes(t.status)&&needsComp(t)&&!t.comp){const sg=suggestComp(t);h=`<select id="cmp_${t.id}">${[0,1,2,3].map(k=>`<option value="${k}" ${k===sg.tier?'selected':''}>${k===0?'No compensation':k===3?'Tier 3 · ask management':'Tier '+k+' · '+COMPL[k]}${k===sg.tier?' (suggested)':''}</option>`).join('')}</select>${b('pri',`compDecide('${t.id}',+document.getElementById('cmp_${t.id}').value)`,'Decide')}<div class="muted" style="font-size:10.5px">${esc(sg.why)}</div>`}
+    else if(t.comp&&t.comp.pending)h=b('',`approveT3('${t.id}')`,'Simulate management approval');
+    else if(t.comp)h=`<span class="tag ${t.comp.none?'':'ok'}">${esc(t.comp.label)}</span>`;
+    else if(isOpen(t))h=txt('Decide once '+(nextAction(t).who==='—'?'fixed':nextAction(t).who+' has acted'));
+  } else if(view==='ground'){
+    if(t.status==='review')h=b('pri',`ownerAccept('${t.id}')`,'Accept ownership');
+    else if(['reviewed','dept'].includes(t.status))h=b('pri',`deptFix('${t.id}',true)`,'Mark resolved')+b('',`deptFix('${t.id}',false)`,'Not found');
+  } else if(view==='track'){
+    if(t.status==='review'&&t.dept==='Process Owner')h=`<select id="asg_${t.id}">${Object.keys(OWN).filter(d=>!['Process Owner','Business Insights & Analytics'].includes(d)).map(d=>`<option>${d}</option>`).join('')}</select>${b('pri',`assignOwner('${t.id}')`,'Assign owner')}`;
+    else if(nextAction(t).who!=='—'&&t.status!=='logged')h=txt('Waiting on '+esc(nextAction(t).who));
+  }
+  if(h.includes('<button')&&view!=='cs')h+=due();
+  return h||'<span class="muted">—</span>'}
+function caseTable(rows,view){const seeP=['cs','track'].includes(view);const hp=t=>/<button|<select/.test(pendingHTML(t,view))?0:1;
+  rows=rows.slice().sort((a,b)=>hp(a)-hp(b)||(isOpen(b)-isOpen(a))||PRI_ORDER[a.priority]-PRI_ORDER[b.priority]||b.created-a.created);
+  return `<table class="ct"><thead><tr><th>Priority</th><th>Ref</th><th>Passenger</th><th>Seat</th><th>Issue</th><th>Accountable owner</th><th>Next action</th><th>Last update to passenger</th><th>Pending action</th></tr></thead><tbody>
+  ${rows.map(t=>{const na=nextAction(t);return `<tr class="rowc ${t.isNew?'new':''} ${t.priority==='Critical'&&isOpen(t)?'critrow':''}" onclick="S.drawer='${t.id}';renderConsole()"><td>${t.triaging?'<span class="triaging">AI…</span>':prioPill(t.priority)}</td><td><b>${t.ref}</b>${t.passenger?' 👤':''}</td><td>${seeP?esc(t.contact.name):'<span class="muted" title="Contact details are visible to Customer Management only">🔒</span>'}</td><td>${t.loc}${t.reseat?` → <b>${t.reseat}</b>`:''}</td><td>${esc(t.desc)}${t.reports>1?` <span class="tag">${t.reports} reports</span>`:''}${t.photo?` <span class="muted">📷${t.photos.length}</span>`:''}${t.lang&&t.lang!=='en'?` <span class="tag" title="Reported in ${LANGS[t.lang]}; shown to staff in English">🌐 ${LANGS[t.lang]}</span>`:''}</td><td>${ownLabel(t.dept)}</td><td style="font-size:11.5px"><b>${esc(na.who)}</b><div class="muted">${esc(na.what)}</div></td><td style="max-width:200px;font-size:11.5px">${t.lastNotify?`<span class="cd">${hm(t.lastNotify)}</span> <span class="muted">${esc(t.lastMsg)}</span>`:'<span class="muted">Filing confirmation</span>'}</td><td class="pa" onclick="event.stopPropagation()">${pendingHTML(t,view)}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted">No cases.</td></tr>'}</tbody></table>`}
 const LADDER=`<div class="ladder"><b style="align-self:center;color:var(--navy)">Escalation ladder</b><span>75% of target → owner reminded</span><span>100% → Process Owner alerted</span><span>200% → management alerted</span><span>Cadence: daily overdue chase · weekly with Engineering &amp; In-flight Services · monthly to management</span></div>`;
-function suggestTier(t){return t.inflight||t.reseat?1:(t.cat==='seat'&&/unusable/.test(t.ans[1]||''))?3:(t.cat==='screen'||t.cat==='meal')?2:1}
-/* ---- Customer Service ---- */
+/* ---- Customer Management ---- */
+function compButtons(t){const sg=suggestComp(t);return `<div class="muted" style="font-size:11.5px;margin:2px 0 6px">Suggested: <b>${COMPL[sg.tier]}</b> · ${esc(sg.why)}</div><div style="display:flex;gap:5px;flex-wrap:wrap">${[0,1,2,3].map(k=>`<button class="btn sm ${sg.tier===k?'pri':''}" onclick="compDecide('${t.id}',${k})">${k===0?'No compensation':k===3?'Tier 3 · request mgmt':'Tier '+k+' · '+COMPL[k]}</button>`).join('')}</div>`}
 function csView(){
-  const T_=S.tickets;const rev=T_.filter(t=>t.status==='review');const rec=T_.filter(t=>t.verified&&!t.comp&&t.priority!=='Critical'&&t.status!=='closed');const close=T_.filter(t=>t.status==='resolved'&&!t.cmClosed);
-  const comp=T_.reduce((a,t)=>a+(t.comp&&!t.comp.pending?t.comp.rm:0),0);const pend=T_.filter(t=>t.comp&&t.comp.pending);
-  const q=(arr,act,empty)=>arr.length?arr.map(t=>`<div class="qitem"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b> ${esc(t.desc)}</div><div class="l2">${t.ref} · ${esc(t.contact.name)}${t.contact.enrich?' · '+esc(t.contact.enrich.split(' · ')[0]):''} · ${stPill(t)}</div>${act(t)} <button class="btn sm ghost" onclick="S.drawer='${t.id}';renderConsole()">Open</button></div>`).join(''):`<div class="muted" style="font-size:12px;padding:6px 0">${empty}</div>`;
-  return `<div class="kpis"><div class="kpi"><small>Passenger cases open</small><b>${kpiData().open.length}</b><small>${T_.length} this flight</small></div><div class="kpi ${rev.some(t=>S.now>t.reviewDue)?'warn':''}"><small>Awaiting CS review</small><b>${rev.length}</b><small>target 4 h</small></div><div class="kpi"><small>Recovery to decide</small><b>${rec.length}</b><small>verified cases only</small></div><div class="kpi"><small>Ready to close</small><b>${close.length}</b><small>inform within 4 h of fix</small></div><div class="kpi"><small>Passenger updates sent</small><b>${P.emails.length}</b><small>email + live tracker</small></div><div class="kpi"><small>Recovery cost</small><b>RM ${comp}</b><small>month: RM 1,840 / 6,000</small></div></div>
-  <div class="cs3"><div class="panel"><h3>📝 Review queue <span class="r muted" style="font-size:11px">Normal &amp; uncertain cases</span></h3>${q(rev,t=>`<button class="btn sm pri" onclick="cmReview('${t.id}')">Mark reviewed</button>`,'Nothing waiting for review.')}</div>
-  <div class="panel"><h3>🎁 Service recovery <span class="r muted" style="font-size:11px">one per incident</span></h3>${q(rec,t=>`<button class="btn sm ${suggestTier(t)===1?'pri':''}" onclick="issueComp('${t.id}',1,'Customer Service')">Tier 1 · RM5</button> <button class="btn sm ${suggestTier(t)===2?'pri':''}" onclick="issueComp('${t.id}',2,'CS manager · within limit')">Tier 2</button> <button class="btn sm ${suggestTier(t)===3?'pri':''}" onclick="issueComp('${t.id}',3,'Requested by CS')">Tier 3</button>`,'No verified case without recovery.')}${pend.map(t=>`<div class="qitem"><div class="l1"><span class="tag warn">Tier 3 pending</span><b>${t.loc}</b> ${esc(t.desc)}</div><button class="btn sm" style="margin-top:6px" onclick="approveT3('${t.id}')">Simulate management approval</button></div>`).join('')}</div>
-  <div class="panel"><h3>✅ Ready to close <span class="r muted" style="font-size:11px">close the loop</span></h3>${q(close,t=>`<button class="btn sm pri" onclick="cmClose('${t.id}')">Confirm closure &amp; inform</button>`,'No fixed case waiting for closure.')}</div></div>
-  <div class="sech"><h3>All passenger cases</h3><small>Contact details are visible to Customer Service only (PDPA, role-based access)</small></div>
-  <table><thead><tr><th>Priority</th><th>Ref</th><th>Passenger</th><th>Seat</th><th>Issue</th><th>Status</th><th>Last update to passenger</th><th>Recovery</th></tr></thead><tbody>
-  ${T_.slice().sort((a,b)=>(isOpen(b)-isOpen(a))||PRI_ORDER[a.priority]-PRI_ORDER[b.priority]).map(t=>`<tr class="rowc ${t.isNew?'new':''}" onclick="S.drawer='${t.id}';renderConsole()"><td>${prioPill(t.priority)}</td><td><b>${t.ref}</b>${t.passenger?' 👤':''}</td><td>${esc(t.contact.name)}<div class="muted" style="font-size:11px">${esc(t.contact.enrich?t.contact.enrich.split(' · ')[0]:'Non-member')}</div></td><td>${t.seat}${t.reseat?` → <b>${t.reseat}</b>`:''}</td><td>${esc(t.desc)}</td><td>${stPill(t)}</td><td style="max-width:220px">${t.lastNotify?`<span class="cd">${hm(t.lastNotify)}</span> <span class="muted" style="font-size:11.5px">${esc(t.lastMsg)}</span>`:'<span class="muted">Filing confirmation</span>'}</td><td>${t.comp?`<span class="tag ${t.comp.pending?'warn':'ok'}">T${t.comp.tier} · ${esc(t.comp.label)}</span>`:'<span class="muted">–</span>'}</td></tr>`).join('')}</tbody></table>`;
+  const T_=S.tickets;const dec=T_.filter(t=>['resolved','deferred'].includes(t.status)&&needsComp(t)&&!t.comp);const pend=T_.filter(t=>t.comp&&t.comp.pending);const log_=T_.filter(t=>t.comp).sort((a,b)=>b.comp.t-a.comp.t);
+  return `<div class="note" style="margin:0 0 12px">🎧 <b>Customer Management decides compensation only.</b> Not every case needs it. Cases appear in <b>Pending action</b> once the owning team has fixed or verified them, including anything resolved during the flight. Passengers are updated automatically whenever any team acts.</div>
+  <div class="kpis"><div class="kpi ${dec.length?'warn':''}"><small>Decisions pending</small><b>${dec.length}</b><small>verified cases</small></div><div class="kpi"><small>Approved</small><b>${log_.filter(t=>!t.comp.none&&!t.comp.pending).length}</b><small>voucher / points</small></div><div class="kpi"><small>No compensation</small><b>${log_.filter(t=>t.comp.none).length}</b><small>apology + updates</small></div><div class="kpi"><small>With management</small><b>${pend.length}</b><small>Tier 3</small></div><div class="kpi"><small>Resolved in flight</small><b>${T_.filter(t=>t.inflight).length}</b><small>updated live</small></div><div class="kpi"><small>Passenger updates sent</small><b>${P.emails.length}</b><small>email + tracker</small></div></div>
+  <div class="sech"><h3>Passenger cases</h3><small>Click a pending action to decide · click a row for the full case</small></div>
+  ${caseTable(T_.filter(t=>t.passengerFacing),'cs')}
+  <div class="sech"><h3>Decision log</h3><small>Who decided, and whether they followed the suggestion · reviewed monthly by Internal Audit</small></div>
+  <table><thead><tr><th>Ref</th><th>Passenger</th><th>Issue</th><th>Decision</th><th>Followed suggestion?</th><th>Decided by</th><th>Time</th></tr></thead><tbody>${log_.map(t=>`<tr class="rowc" onclick="S.drawer='${t.id}';renderConsole()"><td><b>${t.ref}</b></td><td>${esc(t.contact.name)}</td><td>${esc(t.desc)}</td><td><span class="tag ${t.comp.none?'':t.comp.pending?'warn':'ok'}">${t.comp.tier?'Tier '+t.comp.tier+' · ':''}${esc(t.comp.label)}</span></td><td>${t.comp.followed===false?'<span class="tag warn">override</span>':'Yes'}</td><td>${esc(t.comp.by)}</td><td class="cd">${hm(t.comp.t)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No decisions yet.</td></tr>'}</tbody></table>`;
 }
 /* ---- Engineering ---- */
+function engSteps(t){const st=[['Reported',true],['Crew verified',!!t.defect||t.unverified],['Defect log',!!t.defect],['Accepted',['accepted','resolved','deferred'].includes(t.status)&&!!t.acceptedBy],['Part + technician',!!t.part],[t.status==='deferred'?'Deferred':'Fixed & signed off',['resolved','deferred'].includes(t.status)]];
+  return `<div style="display:flex;gap:4px;margin:8px 0;flex-wrap:wrap">${st.map(([l,d])=>`<span class="tag ${d?'ok':''}" style="${d?'':'opacity:.6'}">${d?'✓ ':''}${l}</span>`).join('')}</div>`}
+const ECATS=[['seat','💺 Seats & tray tables','ATA 25',t=>t.cat==='seat'],['ife','📺 IFE screens & audio','ATA 44',t=>t.cat==='screen'],['light','💡 Lights, power & USB','ATA 33 / 24',t=>t.cat==='power'&&!/Call/.test(t.ans[0]||'')],['call','🔔 Call buttons','ATA 23',t=>t.cat==='power'&&/Call/.test(t.ans[0]||'')],['lav','🚻 Lavatory fittings','ATA 38',t=>t.cat==='clean'],['other','🔧 Other cabin defects','ATA 25',t=>!['seat','screen','power','clean'].includes(t.cat)]];
+const ecatOf=t=>ECATS.find(c=>c[3](t))||ECATS[5];
 function engView(){
   const E=S.tickets.filter(t=>t.dept==='Engineering');const L=S.landed;
-  const toAccept=E.filter(t=>t.status==='engineering'),acc=E.filter(t=>t.status==='accepted'),incoming=E.filter(t=>['crew','acked'].includes(t.status)),turn=E.filter(t=>t.priority==='Normal'&&['review','reviewed','dept'].includes(t.status)),done=E.filter(t=>['resolved','deferred','closed'].includes(t.status));
-  const card=t=>`<div class="dfx ${t.status==='accepted'?'ok':''}"><div class="ph">${t.photo?photoSVG(t.cat):'<div class="muted" style="font-size:11px;padding-top:20px;text-align:center">No photo</div>'}</div><div>
-   <h4>${prioPill(t.priority)} Seat ${t.loc} · ${esc(t.desc)} ${stPill(t)}</h4>
+  const toAccept=E.filter(t=>t.status==='engineering'),acc=E.filter(t=>t.status==='accepted'),incoming=E.filter(t=>['crew','acked'].includes(t.status)),turn=E.filter(t=>['review','reviewed','dept'].includes(t.status)),done=E.filter(t=>['resolved','deferred','closed'].includes(t.status));
+  const card=t=>`<div class="dfx ${t.status==='accepted'?'ok':''}"><div class="ph">${t.photos.length?t.photos.map(ph=>photoView(ph,110,72)).join('<div style="height:6px"></div>'):'<div class="muted" style="font-size:11px;padding-top:20px;text-align:center">No photo</div>'}</div><div>
+   <h4>${prioPill(t.priority)} Seat ${t.loc} · ${esc(t.desc)} ${stPill(t)}</h4>${engSteps(t)}
    <div class="meta">${t.defect?`<b>${t.defect.cdl}</b> · ATA ${esc(t.defect.ata)} · raised by ${esc(t.defect.by)} at ${hm(t.defect.t)}<br>${esc(t.defect.text)}`:'<b>Unverified High</b>: crew could not check it before top of descent, so it was sent anyway for ground to prepare.'}
-   ${t.vision?`<br>📷 AI vision suggests: ${esc(t.vision)}`:''}<br>${t.ref} · ${t.reports} report${t.reports>1?'s':''} · seat history: ${HIST[t.loc]||0} reports in 90 days${(HIST[t.loc]||0)>=4?' · <b style="color:var(--crit)">repeat issue</b>':''}</div>
-   ${t.reseat?`<div class="note">💺 Passenger was reseated to ${t.reseat}. The seat is ${esc((t.block||'blocked').split(':')[0].toLowerCase())}, so it still needs repair before the next flight.</div>`:''}
-   ${t.part?`<div class="meta">🔧 ${esc(t.part)}<br>👷 ${esc(t.staff)}</div>`:''}
-   <div class="acts">${t.status==='engineering'?`<button class="btn pri" onclick="engAccept('${t.id}')">Accept defect &amp; assign part</button><span class="muted" style="font-size:11.5px;align-self:center">deadline ETA−20 (${hm(FL.eta-1200)}) · <b class="cd" data-due="${FL.eta-1200}"></b></span>`:
-     `<button class="btn pri" ${L?'':'disabled'} onclick="engFix('${t.id}')">Mark fixed</button><button class="btn" onclick="engDefer('${t.id}')">Defer · schedule repair</button>${L?'':'<span class="muted" style="font-size:11.5px;align-self:center">Fix available once on blocks at the gate</span>'}`}
+   ${t.vision?`<br>📷 AI vision suggests: ${esc(t.vision)}`:''}<br>${t.ref} · ${t.reports} report${t.reports>1?'s':''} · ${t.photos.length} photo${t.photos.length===1?'':'s'} · seat history: ${HIST[t.loc]||0} reports in 90 days${(HIST[t.loc]||0)>=4?' · <b style="color:var(--crit)">repeat issue</b>':''}</div>
+   ${t.reseat?`<div class="note">💺 Passenger was reseated to ${t.reseat}. Seat ${t.loc} is ${esc((t.block||'blocked').split(':')[0].toLowerCase())}, so Engineering still owns the repair before the next flight.</div>`:''}
+   ${t.part?`<div class="meta">🔧 ${esc(t.part)}<br>👷 ${esc(t.staff)}<br>✍️ Accepted by ${esc(t.acceptedBy||'')}</div>`:''}
+   <div class="acts">${t.status==='engineering'?`<button class="btn pri" onclick="engAccept('${t.id}')">Accept defect &amp; assign part + technician</button><span class="muted" style="font-size:11.5px;align-self:center">deadline ETA−20 (${hm(FL.eta-1200)}) · <b class="cd" data-due="${FL.eta-1200}"></b></span>`:
+     `<button class="btn pri" ${L?'':'disabled'} onclick="engFix('${t.id}')">Mark fixed &amp; sign off</button><button class="btn" onclick="engDefer('${t.id}')">Defer · schedule repair</button>${L?'':'<span class="muted" style="font-size:11.5px;align-self:center">Fix available once on blocks at the gate</span>'}`}
      <button class="btn ghost" onclick="S.drawer='${t.id}';renderConsole()">Full log</button></div></div></div>`;
-  const row=(t,act)=>`<div class="qitem"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b> ${esc(t.desc)} ${stPill(t)}${t.reports>1?` <span class="tag">${t.reports} reports</span>`:''}</div><div class="l2">${t.ref}${t.photo?' · 📷 photo':''}${t.vision?' · AI: '+esc(t.vision.split('.')[0]):''}</div>${act}</div>`;
-  return `<div class="eng-h"><div><div style="font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Inbound aircraft</div><h2>${FL.reg} · ${FL.type} · ${FL.no} → NRT</h2><p>ETA ${hm(FL.eta)} · Gate 34 (illustrative) · Line maintenance NRT · Maintenance control on call</p></div>
-   <div class="rt"><div style="font-size:11px;opacity:.8">${S.landed?'On blocks':'Time to arrival'}</div><div class="big cd" style="color:#fff" data-due="${FL.eta}"></div></div></div>
-  <div class="kpis" style="margin-top:14px"><div class="kpi ${toAccept.length?'warn':''}"><small>Defects to accept</small><b>${toAccept.length}</b><small>before ETA−20</small></div><div class="kpi"><small>Accepted · part reserved</small><b>${acc.length}</b><small>fix ready at gate</small></div><div class="kpi"><small>Incoming</small><b>${incoming.length}</b><small>crew verifying in flight</small></div><div class="kpi"><small>Turnaround checks</small><b>${turn.length}</b><small>Normal, no crew visit</small></div><div class="kpi"><small>Known defects</small><b>${S.known.length}</b><small>from pre-flight sync</small></div><div class="kpi"><small>Closed / deferred</small><b>${done.length}</b><small>this flight</small></div></div>
+  const row=(t,act)=>`<div class="qitem"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b> ${esc(t.desc)} ${stPill(t)}${t.reports>1?` <span class="tag">${t.reports} reports</span>`:''}</div><div class="l2">${t.ref}${t.photo?' · 📷 '+t.photos.length+' photo':''}${t.vision?' · AI: '+esc(t.vision.split('.')[0]):''}${t.signoff?' · '+esc(t.signoff):''}${t.deferredTo?' · deferred to '+esc(t.deferredTo):''}</div>${act}</div>`;
+  const turnAct=t=>t.status==='review'?`<button class="btn sm pri" onclick="ownerAccept('${t.id}')">Accept ownership</button> <span class="muted" style="font-size:11px">target ${hm(t.reviewDue)}</span>`:t.status==='dept'&&L?`<button class="btn sm pri" onclick="deptFix('${t.id}',true)">Checked, fixed &amp; signed off</button> <button class="btn sm" onclick="deptFix('${t.id}',false)">Not found</button>`:`<span class="muted" style="font-size:11px">${t.status==='dept'?'Check at the gate after landing':'Accepted · comes in the arrival pack'}</span>`;
+  return `<div class="note" style="margin:0 0 12px">🔧 <b>Engineering sees only Engineering cases</b>: every defect on seats, screens, lights, power, call buttons and lavatory fittings. Click a pending action to act; click a row for the defect log, photos and AI suggestion.</div>
+  <div class="eng-h"><div><div style="font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Inbound aircraft</div><h2>${FL.reg} · ${FL.type} · ${FL.no} → NRT</h2><p>ETA ${hm(FL.eta)} · Gate 34 (illustrative) · Accountable: ${OWN.Engineering.lead} ${OWN.Engineering.name}</p></div>
+   <div class="rt"><div style="font-size:11px;opacity:.8">${S.landed?'On blocks':'Time to arrival'}</div>${S.landed?'<div class="big">✓ At gate</div>':`<div class="big cd" style="color:#fff" data-due="${FL.eta}"></div>`}</div></div>
+  <div class="kpis" style="margin-top:14px"><div class="kpi ${toAccept.length?'warn':''}"><small>Defects to accept</small><b>${toAccept.length}</b><small>before ETA−20</small></div><div class="kpi"><small>Accepted · part ready</small><b>${acc.length}</b><small>fix at gate</small></div><div class="kpi"><small>Crew verifying</small><b>${incoming.length}</b><small>in flight</small></div><div class="kpi ${turn.some(t=>t.status==='review')?'warn':''}"><small>Turnaround defects</small><b>${turn.length}</b><small>${turn.filter(t=>t.status==='review').length} need ownership</small></div><div class="kpi"><small>Known defects</small><b>${S.known.length}</b><small>pre-flight sync</small></div><div class="kpi"><small>Fixed / deferred</small><b>${done.length}</b><small>this flight</small></div></div>
   ${S.mcAlert&&toAccept.length?`<div class="mcbar">⚠ Maintenance control alerted: a confirmed defect was not accepted by ETA−20.</div>`:''}
-  <div class="sech"><h3>🔴 Confirmed defects · prepare before landing</h3><small>Sent by cabin crew with photo and a pre-filled defect log</small></div>
-  ${[...toAccept,...acc].map(card).join('')||'<div class="empty"><b>✓ No confirmed defects</b>Defects confirmed by crew in flight will appear here immediately.</div>'}
-  <div class="grid2"><div class="panel"><h3>🟠 Incoming · crew verifying in flight</h3>${incoming.map(t=>row(t,`<span class="muted" style="font-size:11px">If not verified by top of descent (${hm(FL.tod)}), it arrives here as “unverified High”.</span>`)).join('')||'<div class="muted" style="font-size:12px">Nothing pending.</div>'}</div>
-  <div class="panel"><h3>🛠 Known defects on ${FL.reg}</h3>${S.known.map(k=>`<div class="kd"><span class="sw" style="background:var(--red)"></span><div><b>${k.seat}</b> · ${esc(k.desc)}<div class="muted" style="font-size:11.5px">${k.ref} · ${esc(k.note)}</div></div></div>`).join('')}</div></div>
-  <div class="sech"><h3>🔵 Turnaround checks · arrival pack</h3><small>${S.pack.sentAt?'Pack received '+hm(S.pack.sentAt):'Arrives in the pack at '+hm(FL.eta-3600)}</small></div>
-  <div class="panel">${turn.map(t=>row(t,t.status==='dept'&&L?`<button class="btn sm pri" onclick="deptFix('${t.id}',true)">Checked &amp; fixed</button> <button class="btn sm" onclick="deptFix('${t.id}',false)">Not found</button>`:`<span class="muted" style="font-size:11px">${t.status==='dept'?'Check at the gate after landing':'Comes in the arrival pack'}</span>`)).join('')||'<div class="muted" style="font-size:12px">No turnaround checks.</div>'}
-  ${done.length?`<div class="k" style="margin-top:12px">Done this flight</div>${done.map(t=>row(t,'')).join('')}`:''}</div>`;
+  <div class="sech"><h3>Defects by type</h3><small>Click a type to filter · ${S.pack.sentAt?'arrival pack received '+hm(S.pack.sentAt):'arrival pack due '+hm(FL.eta-3600)}</small></div>
+  <div class="ecats"><button class="ecat ${(S.ecat||'all')==='all'?'on':''}" onclick="S.ecat='all';renderConsole()"><b>🗂 All types</b><div class="n">${E.filter(isOpen).length}</div><small>open · ${E.length} total</small></button>${ECATS.filter(c=>c[0]!=='other'||E.some(c[3])).map(c=>{const r=E.filter(c[3]);const kn=S.known.filter(k=>c[3]({cat:k.cat,ans:[k.desc]})).length;return `<button class="ecat ${S.ecat===c[0]?'on':''}" onclick="S.ecat='${c[0]}';renderConsole()"><b>${c[1]}</b><div class="n">${r.filter(isOpen).length}</div><small>open · ${r.length} total${kn?' · '+kn+' known':''}</small><small>${c[2]}</small></button>`}).join('')}</div>
+  ${(S.ecat&&S.ecat!=='all'?ECATS.filter(c=>c[0]===S.ecat):ECATS).map(c=>{const r=E.filter(c[3]);if(!r.length)return S.ecat===c[0]?`<div class="egrp">${c[1]} <span class="tag">${c[2]}</span></div><div class="empty">No ${c[1].slice(2).toLowerCase()} reported this flight.</div>`:'';return `<div class="egrp">${c[1]} <span class="tag">${c[2]}</span><span class="muted" style="font-size:11.5px;font-weight:500">${r.filter(isOpen).length} open · ${r.filter(t=>pendingHTML(t,'eng').includes('<button')).length} need action</span></div>${caseTable(r,'eng')}`}).join('')}
+  <div class="panel" style="margin-top:14px"><h3>🛠 Known defects on ${FL.reg} · pre-flight sync</h3>${S.known.map(k=>`<div class="kd"><span class="sw" style="background:var(--red)"></span><div><b>${k.seat}</b> · ${esc(k.desc)}<div class="muted" style="font-size:11.5px">${k.ref} · ${esc(k.note)}</div></div></div>`).join('')}</div>`;
 }
+/* ---- Other departments ---- */
+const GD=['Catering','In-flight Services','Group Digital IT','Group Safety & Security','Business Insights & Analytics'];
+function groundView(){const f=S.gdept||'All';const rows=S.tickets.filter(t=>GD.includes(t.dept)&&(f==='All'||t.dept===f));const sent=S.pack.sentAt;
+  return `<div class="note" style="margin:0 0 12px">🧳 Each department sees its own cases. Non-engineering items can be resolved at any time, including during the flight, and the passenger is updated at once.</div>
+  <div class="pack-h" style="padding:12px 16px"><div><h2 style="font-size:15px">Arrival pack · ${FL.reg} · ETA ${hm(FL.eta)}</h2><p>Normal cases go to each owner at ETA−60 (${hm(FL.eta-3600)}) · Low cases go to the daily summary</p></div><div class="rt">${sent?`<div class="big" style="font-size:16px">✓ Sent ${hm(sent)}</div>`:`<div class="big cd" style="color:#fff;font-size:16px" data-due="${FL.eta-3600}"></div><button class="btn sm" onclick="sendPack('Process Owner · manual')">Send now</button>`}</div></div>
+  <div class="filters">${['All',...GD].map(d=>`<button class="fchip ${f===d?'on':''}" onclick="S.gdept='${d}';renderConsole()">${d==='All'?'All departments':ownLabel(d)} <span class="muted">${S.tickets.filter(t=>GD.includes(t.dept)&&(d==='All'||t.dept===d)&&isOpen(t)).length}</span></button>`).join('')}</div>
+  ${caseTable(rows,'ground')}`}
 /* ---- Tracking ---- */
 function trackView(){
-  const cols=[['Filed & triage','AI + CS review',t=>['review','reviewed'].includes(t.status)],['With cabin crew','in-flight check',t=>['crew','acked'].includes(t.status)],['With Engineering / depts','prepare & act',t=>['engineering','accepted','dept'].includes(t.status)],['Fixed · to close','inform passenger',t=>t.status==='resolved'&&!t.cmClosed],['Closed','loop complete',t=>(t.status==='resolved'&&t.cmClosed)||['closed','deferred'].includes(t.status)]];
-  const mini=t=>{const s=sla(t);return `<div class="mini" onclick="S.drawer='${t.id}';renderConsole()"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b></div><div class="d">${esc(t.desc)}</div><div class="muted" style="font-size:10.5px">${t.ref} · ${esc(t.owner)}</div>${s?`<span class="sla" data-s="${s.start}" data-d="${s.due}"><i></i></span><span class="cd" data-due="${s.due}" style="font-size:10.5px"></span>`:''}</div>`};
-  return dashKpis()+`<div class="sech"><h3>Case pipeline</h3><small>Every case has a named owner, a target time and a live status · Low cases (${S.tickets.filter(t=>t.status==='logged').length}) go to the daily summary</small></div>
+  const cols=[['Filed & owner','owner accepts',t=>['review','reviewed'].includes(t.status)],['With cabin crew','in-flight check',t=>['crew','acked'].includes(t.status)],['With Engineering / depts','prepare & act',t=>['engineering','accepted','dept'].includes(t.status)],['Fixed · CM decision','compensation decision',t=>['resolved','deferred'].includes(t.status)&&!t.cmClosed],['Closed','passenger informed',t=>t.cmClosed||t.status==='closed']];
+  const mini=t=>{const s=sla(t);return `<div class="mini" onclick="S.drawer='${t.id}';renderConsole()"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b></div><div class="d">${esc(t.desc)}</div><div class="muted" style="font-size:10.5px">${t.ref} · owner ${esc(t.dept)} · now: ${esc(nextAction(t).who)}</div>${s?`<span class="sla" data-s="${s.start}" data-d="${s.due}"><i></i></span><span class="cd" data-due="${s.due}" style="font-size:10.5px"></span>`:''}</div>`};
+  const depts=Object.keys(OWN).filter(d=>d!=='Cabin crew');const unassigned=S.tickets.filter(t=>t.dept==='Process Owner'&&t.status==='review');
+  const acct=`<div class="sech"><h3>Ownership &amp; accountability</h3><small>One accountable owner per case · the Process Owner chases overdue items daily</small></div>
+  <table><thead><tr><th>Owner</th><th>Accountable lead</th><th>Owns</th><th>Open</th><th>Waiting on them now</th><th>Overdue</th></tr></thead><tbody>${[['Cabin crew','In-flight checks of High & Critical · cleanliness & tidiness'],['Engineering','All defects'],['Customer Management','Compensation decisions'],['Catering','Meals'],['In-flight Services','Crew service · comfort'],['Group Digital IT','Wi-Fi'],['Group Safety & Security','Critical safety reports'],['Process Owner','Unclassified cases · overall targets']].map(([d,o])=>{const own=S.tickets.filter(t=>t.dept===d&&isOpen(t));const now=S.tickets.filter(t=>nextAction(t).who===d);const od=now.filter(t=>{const s=sla(t);return s&&S.now>s.due});return `<tr><td><b>${ownLabel(d)}</b></td><td>${OWN[d].lead} · ${OWN[d].name}</td><td class="muted">${o}</td><td>${own.length}</td><td>${now.length}</td><td>${od.length?`<span class="tag bad">${od.length}</span>`:'0'}</td></tr>`}).join('')}</tbody></table>
+  ${unassigned.length?`<div class="panel" style="margin-top:12px"><h3>📌 Needs an owner</h3>${unassigned.map(t=>`<div class="qitem"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b> ${esc(t.desc)}</div><div class="l2">${t.ref}${t.text?' · “'+esc(t.text)+'”':''}</div><select id="asg_${t.id}" style="border:1px solid #d6dae1;border-radius:8px;padding:5px 8px;font-size:12px">${depts.filter(d=>!['Process Owner','Business Insights & Analytics'].includes(d)).map(d=>`<option>${d}</option>`).join('')}</select> <button class="btn sm pri" onclick="assignOwner('${t.id}')">Assign owner</button></div>`).join('')}</div>`:''}`;
+  return dashKpis()+acct+`<div class="sech"><h3>Case pipeline</h3><small>Every case has a named owner, a target time and a live status · Low cases (${S.tickets.filter(t=>t.status==='logged').length}) go to the daily summary</small></div>
   <div class="pipe">${cols.map(([h,p,f])=>{const a=S.tickets.filter(f);return `<div class="pcol"><h4>${h}<span>${a.length}</span></h4><p>${p}</p>${a.sort((x,y)=>PRI_ORDER[x.priority]-PRI_ORDER[y.priority]).map(mini).join('')}</div>`}).join('')}</div>
-  <div class="sech"><h3>All cases</h3></div>${ticketTable()}${LADDER}
+  <div class="sech"><h3>All cases</h3><small>Pending action shows who the case is waiting on</small></div>${caseTable(S.tickets,'track')}${LADDER}
   <div class="sech"><h3>Track &amp; learn</h3><small>Repeat issues feed maintenance planning and cabin upgrades</small></div>${anTab()}`;
 }
 function dashKpis(){
@@ -885,20 +1080,22 @@ function dashKpis(){
   const acked=T_.filter(t=>t.ackedAt);const avgAck=acked.length?acked.reduce((a,t)=>a+(t.ackedAt-t.created),0)/acked.length:null;
   const res=T_.filter(t=>t.status==='resolved');const inf=res.filter(t=>t.inflight).length;
   const defects=T_.filter(t=>['engineering','accepted'].includes(t.status)||(t.status==='resolved'&&t.cat!=='safety'&&['seat','screen','power'].includes(t.cat)&&t.priority!=='Low'));
-  const comp=T_.reduce((a,t)=>a+(t.comp&&!t.comp.pending?t.comp.rm:0),0);
-  return `<div class="kpis"><div class="kpi"><small>Open cases</small><b>${open.length}</b><small>${T_.length} total this flight</small></div><div class="kpi ${overdue.length?'warn':''}"><small>Overdue vs target</small><b>${overdue.length}</b><small>flagged automatically</small></div><div class="kpi"><small>Avg time to acknowledge</small><b>${avgAck==null?'n/a':dur(avgAck)}</b><small>targets 2 min / 10 min</small></div><div class="kpi"><small>Resolved in flight</small><b>${res.length?Math.round(inf/res.length*100)+'%':'n/a'}</b><small>${inf} of ${res.length} resolved</small></div><div class="kpi"><small>Defects known before arrival</small><b>${defects.length}</b><small>flagged to Engineering</small></div><div class="kpi"><small>Recovery cost</small><b>RM ${comp}</b><small>month: RM 1,840 / 6,000</small></div></div>`;
+  const cd=T_.filter(t=>t.comp);const cpend=T_.filter(t=>['resolved','deferred'].includes(t.status)&&needsComp(t)&&!t.comp).length;
+  return `<div class="kpis"><div class="kpi"><small>Open cases</small><b>${open.length}</b><small>${T_.length} total this flight</small></div><div class="kpi ${overdue.length?'warn':''}"><small>Overdue vs target</small><b>${overdue.length}</b><small>flagged automatically</small></div><div class="kpi"><small>Avg time to acknowledge</small><b>${avgAck==null?'n/a':dur(avgAck)}</b><small>targets 2 min / 10 min</small></div><div class="kpi"><small>Resolved in flight</small><b>${res.length?Math.round(inf/res.length*100)+'%':'n/a'}</b><small>${inf} of ${res.length} resolved</small></div><div class="kpi"><small>Defects known before arrival</small><b>${defects.length}</b><small>flagged to Engineering</small></div><div class="kpi"><small>Compensation decisions</small><b>${cd.length}</b><small>${cd.filter(t=>!t.comp.none).length} approved · ${cd.filter(t=>t.comp.none).length} none · ${cpend} waiting</small></div></div>`;
 }
 /* ---- drawer ---- */
-function drawerHTML(){const t=byId(S.drawer);if(!t)return'';const r=vRole();const canCM=r==='cm'||r==='po';const canComp=r==='cm';const s=sla(t);const sT=suggestTier(t);
+function drawerHTML(){const t=byId(S.drawer);if(!t)return'';const r=vRole();const seeContact=r==='cm'||r==='po';const canComp=r==='cm';const canPO=r==='po';const s=sla(t);const na=nextAction(t);
   return `<div class="scrim" onclick="S.drawer=null;renderConsole()"></div><aside class="drawer"><div class="dr-h"><button class="x" onclick="S.drawer=null;renderConsole()">✕</button>${prioPill(t.priority)} ${stPill(t)}<h2>${t.ref}</h2><div class="muted">${esc(t.desc)} · ${t.loc} · ${FL.no} · ${FL.reg}</div></div><div class="dr-b">
-  <div class="sec"><h5>Case</h5><div class="kv"><div><span>Category</span>${CATS[t.cat].icon} ${CATS[t.cat].label}</div><div><span>Department</span>${t.dept}</div><div><span>Owner</span>${esc(t.owner)}</div><div><span>Source</span>${esc(t.source)}</div><div><span>Filed</span>${hm(t.created)}</div><div><span>Reports merged</span>${t.reports}</div><div><span>Target</span>${s?`${s.label} by ${hm(s.due)}`:'n/a'}</div><div><span>Verified</span>${t.verified?'✓ Yes':'Not yet'}</div></div></div>
-  <div class="sec"><h5>AI triage · suggests, people confirm</h5><div class="ai"><b>${t.priority}</b> · ${t.conf}% confidence<ul>${t.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${t.vision?`<div style="margin-top:8px"><b>📷 AI vision:</b> ${esc(t.vision)}<div class="muted" style="font-size:11px">AI never diagnoses hidden electrical or mechanical faults. Crew or engineers confirm.</div></div>`:''}${t.text?`<div style="margin-top:6px" class="muted">Passenger wrote: “${esc(t.text)}”</div>`:''}</div>
-  ${canComp&&isOpen(t)?`<div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${t.status==='review'?`<button class="btn sm pri" onclick="cmReview('${t.id}')">Mark reviewed</button>`:''}<span class="muted" style="font-size:11.5px">Override priority</span><select onchange="changePri('${t.id}',this.value)" style="border:1px solid #d6dae1;border-radius:8px;padding:4px 6px;font-size:12px">${['Critical','High','Normal','Low'].map(p=>`<option ${p===t.priority?'selected':''}>${p}</option>`).join('')}</select></div>`:''}</div>
-  <div class="sec"><h5>Passenger contact</h5>${canCM?`<div class="kv"><div><span>Name</span>${esc(t.contact.name)}</div><div><span>Email (updates consented)</span>${esc(t.contact.email)}</div><div><span>Loyalty</span>${esc(t.contact.enrich||'Not an Enrich member → voucher')}</div><div><span>Seat</span>${t.seat}${t.reseat?' → reseated to '+t.reseat:''}</div></div>`:`<div class="lock">🔒 Hidden in the ${ROLES[r]} interface. Role-based access: crew see seat and issue; Engineering see defect and aircraft; only Customer Service sees contact details and compensation.</div>`}</div>
-  ${t.defect||t.part?`<div class="sec"><h5>Cabin defect log</h5><div class="ai" style="background:#fff7f6;border-color:#f3cfcb">${t.defect?`<b>${t.defect.cdl}</b> · ${esc(t.defect.ata)}<div>${esc(t.defect.text)}</div><div class="muted" style="font-size:11.5px">Raised by ${esc(t.defect.by)} at ${hm(t.defect.t)} · photo attached</div>`:'<b>Unverified High</b>: sent at top of descent so ground can still prepare'}${t.part?`<div style="margin-top:6px">🔧 ${esc(t.part)}<br>👷 ${esc(t.staff)}</div>`:''}</div></div>`:''}
-  <div class="sec"><h5>Service recovery</h5>${canCM?(t.comp?`<div class="ai"><b>Tier ${t.comp.tier}: ${t.comp.label}</b> · RM ${t.comp.rm}${t.comp.pending?' · <span class="tag warn">pending management</span>':''}<div class="muted" style="font-size:11.5px">${esc(t.comp.by)} · ${hm(t.comp.t)} · code ${t.comp.code}</div>${t.comp.pending&&canComp?`<button class="btn sm" style="margin-top:6px" onclick="approveT3('${t.id}')">Simulate management approval</button>`:''}</div>`:
-   `<div class="muted" style="font-size:12px;margin-bottom:6px">Suggested: Tier ${sT}. ${t.verified?'Verified, so it qualifies.':'Only verified incidents qualify.'} One per incident per passenger.</div>${canComp?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" ${t.verified?'':'disabled'} onclick="issueComp('${t.id}',1,'Customer Management')">Tier 1 · RM5 voucher</button><button class="btn sm" ${t.verified?'':'disabled'} onclick="issueComp('${t.id}',2,'CM manager · within limit')">Tier 2 · approve</button><button class="btn sm" ${t.verified?'':'disabled'} onclick="issueComp('${t.id}',3,'Requested by CM')">Tier 3 · request mgmt</button></div>`:''}`):`<div class="lock">🔒 Compensation is visible to Customer Service and the Process Owner only.</div>`}</div>
-  ${canComp&&t.status==='resolved'&&!t.cmClosed?`<div class="sec"><button class="btn pri" onclick="cmClose('${t.id}')">Confirm closure &amp; inform passenger</button> <span class="muted" style="font-size:11.5px">target: within 4 h of fix</span></div>`:''}
+  <div class="sec"><h5>Accountability</h5><div class="kv"><div><span>Accountable owner</span><b>${ownLabel(t.dept)}</b><div class="muted" style="font-size:11px">${OWN[t.dept]?.lead||''} · ${OWN[t.dept]?.name||''}</div></div><div><span>Responsible now</span><b>${esc(na.who)}</b><div class="muted" style="font-size:11px">${esc(na.what)}</div></div><div><span>Target</span>${s?`${s.label} by ${hm(s.due)}`:'n/a'}</div><div><span>Compensation decided by</span>Customer Management only</div></div>
+  ${canPO&&isOpen(t)?`<div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:11.5px">Process Owner · reassign</span><select id="asg_${t.id}" style="border:1px solid #d6dae1;border-radius:8px;padding:4px 6px;font-size:12px">${Object.keys(OWN).filter(d=>!['Cabin crew','Process Owner','Business Insights & Analytics'].includes(d)).map(d=>`<option ${d===t.dept?'selected':''}>${d}</option>`).join('')}</select><button class="btn sm" onclick="assignOwner('${t.id}')">Reassign</button><span class="muted" style="font-size:11.5px">priority</span><select onchange="changePri('${t.id}',this.value)" style="border:1px solid #d6dae1;border-radius:8px;padding:4px 6px;font-size:12px">${['Critical','High','Normal','Low'].map(p=>`<option ${p===t.priority?'selected':''}>${p}</option>`).join('')}</select></div>`:''}</div>
+  <div class="sec"><h5>Case</h5><div class="kv"><div><span>Category</span>${CATS[t.cat].icon} ${CATS[t.cat].label}</div><div><span>Source</span>${esc(t.source)}</div><div><span>Passenger language</span>🌐 ${LANGS[t.lang||'en']}${t.lang&&t.lang!=='en'?' · updates sent in this language, staff see English':''}</div><div><span>Filed</span>${hm(t.created)}</div><div><span>Reports merged</span>${t.reports}</div><div><span>Verified</span>${t.verified?'✓ Yes':'Not yet'}</div><div><span>Seat</span>${t.seat}${t.reseat?' → reseated to '+t.reseat:''}</div></div></div>
+  ${t.photos.length?`<div class="sec"><h5>Photos (${t.photos.length})</h5><div style="display:flex;gap:8px;flex-wrap:wrap">${t.photos.map(ph=>`<div>${photoView(ph,120,84)}<div class="muted" style="font-size:10.5px;margin-top:2px">from ${ph.by||'passenger'}</div></div>`).join('')}</div></div>`:''}
+  <div class="sec"><h5>AI triage · suggests, people confirm</h5><div class="ai"><b>${t.priority}</b> · ${t.conf}% confidence<ul>${t.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${t.vision?`<div style="margin-top:8px"><b>📷 AI vision:</b> ${esc(t.vision)}<div class="muted" style="font-size:11px">AI never diagnoses hidden electrical or mechanical faults. Crew or engineers confirm.</div></div>`:''}${t.text?`<div style="margin-top:6px" class="muted">Passenger wrote${t.lang&&t.lang!=='en'?' ('+LANGS[t.lang]+')':''}: “${esc(t.text)}”${t.lang&&t.lang!=='en'?'<br>Staff see the case in English; in production a translation service would add an English translation of free text here.':''}</div>`:''}</div></div>
+  <div class="sec"><h5>Passenger contact</h5>${seeContact?`<div class="kv"><div><span>Name</span>${esc(t.contact.name)}</div><div><span>Email (updates consented)</span>${esc(t.contact.email)}</div><div><span>Loyalty</span>${esc(t.contact.enrich||'Not an Enrich member')}</div><div><span>Last update sent</span>${t.lastNotify?hm(t.lastNotify)+' · '+esc(t.lastMsg):'Filing confirmation'}</div></div>`:`<div class="lock">🔒 Hidden in the ${ROLES[r]} interface. Crew see seat and issue; Engineering see defect and aircraft; only Customer Management and the Process Owner see contact details.</div>`}</div>
+  ${t.defect||t.part?`<div class="sec"><h5>Cabin defect log · Engineering</h5><div class="ai" style="background:#fff7f6;border-color:#f3cfcb">${t.defect?`<b>${t.defect.cdl}</b> · ${esc(t.defect.ata)}<div>${esc(t.defect.text)}</div><div class="muted" style="font-size:11.5px">Raised by ${esc(t.defect.by)} at ${hm(t.defect.t)}</div>`:'<b>Unverified High</b>: sent at top of descent so ground can still prepare'}${t.part?`<div style="margin-top:6px">🔧 ${esc(t.part)}<br>👷 ${esc(t.staff)}${t.signoff?'<br>✍️ '+esc(t.signoff):''}${t.deferredTo?'<br>📅 Deferred to '+esc(t.deferredTo):''}</div>`:''}</div></div>`:''}
+  <div class="sec"><h5>Compensation · Customer Management decision</h5>${t.comp?`<div class="ai"><b>${t.comp.tier?'Tier '+t.comp.tier+': ':''}${esc(t.comp.label)}</b>${t.comp.pending?' · <span class="tag warn">with management</span>':''}<div class="muted" style="font-size:11.5px">${esc(t.comp.by)} · ${hm(t.comp.t)}${t.comp.code?' · code '+t.comp.code:''}</div>${t.comp.pending&&canComp?`<button class="btn sm" style="margin-top:6px" onclick="approveT3('${t.id}')">Simulate management approval</button>`:''}</div>`:
+   !needsComp(t)?`<div class="muted" style="font-size:12px">${t.priority==='Critical'?'Safety case: handled under safety procedures, not compensation.':t.priority==='Low'?'Low priority: no compensation review.':!t.passengerFacing?'Crew-logged case: no passenger compensation review.':'Becomes available once the owning team has verified or fixed it.'}</div>`:
+   canComp?compButtons(t):`<div class="lock">🔒 Only Customer Management can decide compensation. Suggested: ${COMPL[suggestComp(t).tier]}.</div>`}</div>
   <div class="sec"><h5>Activity log · full audit trail</h5><ul class="audit">${t.audit.slice().reverse().map(a=>`<li><time>${hm(a.t)}</time><div><em>${esc(a.who)}</em> · ${esc(a.what)}</div></li>`).join('')}</ul></div></div></aside>`}
 /* ---- modals ---- */
 function modalHTML(){const m=S.modal;
@@ -908,9 +1105,9 @@ function modalHTML(){const m=S.modal;
     <div><label>Aircraft</label><input class="pre" value="${FL.reg} · ${FL.type}" readonly></div><div><label>Flight / date</label><input class="pre" value="${FL.no} · 05 Dec 2026" readonly></div>
     <div><label>Location</label><input class="pre" value="Seat ${t.loc}" readonly></div><div><label>ATA chapter (suggested)</label><input class="pre" id="dAta" value="${ata}"></div>
     <div class="full"><label>Description</label><textarea id="dText" rows="2" class="pre">${esc(t.desc)}. Confirmed by crew at seat. ${t.vision?'AI vision: '+esc(t.vision):''}</textarea></div>
-    <div><label>Photo</label><div style="display:flex;gap:8px;align-items:center">${photoSVG(t.cat).replace('width="150" height="96"','width="90" height="58"')}<span class="muted" style="font-size:11.5px">Crew photo attached</span></div></div>
+    <div><label>Photo</label><div style="display:flex;gap:8px;align-items:center">${t.photos.map(ph=>photoView(ph,70,50)).join('')}${photoView({sample:t.cat},70,50)}<span class="muted" style="font-size:11.5px">${t.photos.length?'Passenger photo + ':''}crew photo</span></div></div>
     <div><label>Reported by</label><input class="pre" value="Cabin crew · Aina R. (ID 40218)" readonly></div>
-    <div><label><input type="checkbox" id="dReseat" style="width:auto;margin-right:6px" ${m.reseat?'checked':''}>Passenger reseated</label><span class="muted" style="font-size:11px">Tier 1 voucher issued automatically</span></div><div><label>New seat</label><input id="dSeat" value="33A"></div>
+    <div><label><input type="checkbox" id="dReseat" style="width:auto;margin-right:6px" ${m.reseat?'checked':''}>Passenger reseated</label><span class="muted" style="font-size:11px">Customer Management decides any compensation later</span></div><div><label>New seat</label><input id="dSeat" value="33A"></div>
     <div class="full"><label>Seat ${t.loc} status</label><select id="dBlock"><option>Blocked: do not assign until Engineering clears it</option><option>Usable with limitation (upright only)</option></select></div></div>
     <div class="mf"><button class="btn" onclick="S.modal=null;renderConsole()">Cancel</button><button class="btn pri" onclick="sendDefect('${t.id}')">${m.reseat?'Reseat &amp; send to Engineering':'Send to Engineering now'}</button></div></div>`}
   if(m.type==='log')return `<div class="scrim" onclick="S.modal=null;renderConsole()"></div><div class="modal"><div class="mh"><span style="font-size:18px">✍️</span><h3>Crew-logged report · on behalf of a passenger</h3></div><div class="mb">
@@ -925,18 +1122,17 @@ function sendDefect(id){const t=byId(id);t.verified=true;t.defect={cdl:'CDL-'+(2
   if(reseat){t.reseat=ns;log(t,'Cabin crew',`Passenger reseated ${t.loc} → ${ns}. Seat ${t.loc}: ${t.block}`)}
   setStatus(t,'engineering','Cabin crew',`Defect confirmed with photo → ${t.defect.cdl} pre-filled and sent to Engineering${reseat?' (passenger already reseated; repair still required)':''}`,
     reseat?`You've been moved to seat ${ns}. The fault on seat ${t.loc} has still been sent to Engineering for repair.`:'Crew confirmed the fault. Engineering is preparing to fix it when we land.');
-  if(reseat)issueComp(t,1,'Auto · crew verified',true);
+  t.photos.push({sample:t.cat,by:'crew'});t.photo=true;if(!t.vision&&VISION[t.cat])t.vision=VISION[t.cat];
   toast('ok',reseat?'Reseated · defect still sent to Engineering':'Defect sent to Engineering',`${t.defect.cdl} · Seat ${t.loc} · ${t.desc}${reseat?' · pax now in '+ns:''}`);flow(5);renderAll()}
-function engDefer(id){const tk=byId(id);tk.deferredTo='KUL overnight check · 06 Dec';setStatus(tk,'deferred','Engineering · MCC','Deferred under cabin deferral procedure. Repair scheduled at '+tk.deferredTo+'. Seat blocked until fixed','The repair is scheduled. The seat stays blocked until it is fixed.');flow(7)}
 function crewLog(){const seat=document.getElementById('lSeat').value.trim().toUpperCase()||'23C';const cat=document.getElementById('lCat').value;const a=document.getElementById('lAns')?.value;
   S.modal=null;createTicket({cat,ans:a?[a]:[],seat,source:'Crew tablet',text:document.getElementById('lNote')?.value||''});renderAll()}
 document.addEventListener('change',e=>{if(e.target.id==='lCat')fillAns()});
 function fillAns(){const s=document.getElementById('lAns');if(!s)return;const c=CATS[document.getElementById('lCat').value];s.innerHTML=(c.q[0]?c.q[0].a:['—']).map(a=>`<option>${esc(a)}</option>`).join('')}
 /* ---- arrival pack ---- */
 function packTab(){
-  const items=S.tickets.filter(t=>t.priority!=='Low'&&t.priority!=='Critical'&&!['logged'].includes(t.status)&&(t.status!=='closed'));
+  const items=S.tickets.filter(t=>t.priority!=='Low'&&t.priority!=='Critical'&&!['logged','crew','acked'].includes(t.status)&&(t.status!=='closed'));
   const depts={};items.forEach(t=>{(depts[t.dept]=depts[t.dept]||[]).push(t)});
-  const order=['Engineering','Cleaning','Catering','Customer Management','In-flight Services','Group Digital IT'];
+  const order=['Engineering','Customer Management','Catering','In-flight Services','Process Owner','Group Digital IT'];
   const sent=S.pack.sentAt;const L=S.landed;
   const itemHTML=t=>{let act='',tags='';
     if(t.status==='crew'||t.status==='acked')tags+=`<span class="tag warn">awaiting crew verification</span>`;
@@ -946,14 +1142,15 @@ function packTab(){
     if(t.status==='engineering')act=`<button class="btn sm pri" onclick="engAccept('${t.id}')">Accept defect &amp; assign part</button>`;
     else if(t.status==='accepted')act=`<button class="btn sm pri" ${L?'':'disabled'} onclick="engFix('${t.id}')">Mark fixed</button>${L?'':' <span class="muted" style="font-size:11px">available at the gate</span>'}`;
     else if(t.status==='dept')act=L?`<button class="btn sm pri" onclick="deptFix('${t.id}',true)">Checked &amp; fixed</button> <button class="btn sm" onclick="deptFix('${t.id}',false)">Not found</button>`:`<span class="muted" style="font-size:11px">Check at turnaround</span>`;
-    else if(['review','reviewed'].includes(t.status))act=`<span class="muted" style="font-size:11px">${sent?'':'Goes out in the pack at ETA−60'}</span>`;
+    else if(t.status==='review')act=`<button class="btn sm pri" onclick="ownerAccept('${t.id}')">Accept ownership (${esc(t.dept)})</button>`;
+    else if(t.status==='reviewed')act=`<span class="muted" style="font-size:11px">${sent?'':'Owner accepted · goes out in the pack at ETA−60'}</span>`;
     else if(t.status==='resolved')act=`<span class="tag ok">✓ resolved ${hm(t.resolvedAt||t.statusAt)}</span>`;
     else if(t.status==='deferred')act=`<span class="tag warn">deferred · ${esc(t.deferredTo)}</span>`;
     return `<div class="item"><div class="l1">${prioPill(t.priority)}<b>${t.loc}</b> ${esc(t.desc)} ${stPill(t)}</div><div class="l2">${t.ref} · ${tags}${t.part?' · '+esc(t.part):''}</div>${act}</div>`};
   return `<div class="pack-h"><div><div style="font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Arrival pack</div><h2>${FL.reg} · ${FL.no} KUL → NRT</h2><p>ETA ${hm(FL.eta)} · sends at ${hm(FL.eta-3600)} (ETA−60) · Normal cases skip the crew and are checked at turnaround · Low cases go to the daily summary only</p></div>
   <div class="rt">${sent?`<div class="big">✓ Sent ${hm(sent)}</div><div style="font-size:12px;opacity:.85">${esc(S.pack.by)} · late reports go out as add-ons</div>`:`<div style="font-size:11px;opacity:.8">Auto-send in</div><div class="big cd" style="color:#fff" data-due="${FL.eta-3600}"></div><button class="btn" onclick="sendPack('Customer Management · manual')">Send now</button>`}</div></div>
   ${S.mcAlert&&S.tickets.some(t=>t.status==='engineering')?`<div class="mcbar">⚠ Maintenance control alerted: a confirmed defect was not accepted by ETA−20.</div>`:''}
-  <div class="depts">${order.filter(d=>depts[d]).map(d=>`<div class="dcard"><h3>${{Engineering:'🔧',Cleaning:'🧼',Catering:'🍽️','Customer Management':'💬','In-flight Services':'🛎️','Group Digital IT':'📶'}[d]} ${d}<small>${depts[d].length} item${depts[d].length>1?'s':''}</small></h3>${depts[d].sort((a,b)=>PRI_ORDER[a.priority]-PRI_ORDER[b.priority]).map(itemHTML).join('')}</div>`).join('')}
+  <div class="depts">${order.filter(d=>depts[d]).map(d=>`<div class="dcard"><h3>${(OWN[d]?.icon||'')} ${d}<small>${OWN[d]?.lead||''} · ${depts[d].length} item${depts[d].length>1?'s':''}</small></h3>${depts[d].sort((a,b)=>PRI_ORDER[a.priority]-PRI_ORDER[b.priority]).map(itemHTML).join('')}</div>`).join('')}
   <div class="dcard"><h3>📋 Daily summary (Low) <small>${S.tickets.filter(t=>t.priority==='Low').length}</small></h3>${S.tickets.filter(t=>t.priority==='Low').map(t=>`<div class="item"><div class="l1">${prioPill('Low')}<b>${t.loc}</b> ${esc(t.desc)}</div><div class="l2">${t.ref} · no alert · weekly trend review by Business Insights &amp; Analytics</div></div>`).join('')}</div></div>`;
 }
 /* ---- analytics ---- */
@@ -996,12 +1193,12 @@ async function waitIdle(){await sleep(300);while(P.typing)await sleep(150);await
 async function clickChip(label){await waitIdle();const i=lastChipIdx();if(i<0)return;const j=P.msgs[i].chips.findIndex(c=>(c.l||c).includes(label));if(j>=0)await chip(i,j)}
 async function start(seat){changeSeat(seat);await sleep(400);await doScan();await waitIdle();const ci=P.msgs.findIndex(m=>m.card==='consent'&&!m.used);if(ci>=0)await consent(ci);await waitIdle()}
 async function scenario(k){if(running)return;running=true;try{
-  if(k==='screen'){await start('32K');await typeIn("My screen isn't working");await clickChip('Frozen');await clickChip('Add photo');await waitIdle();S.view='track';renderConsole()}
-  if(k==='seat'){await start('41A');await clickChip('Seat');await clickChip("Won't recline");await clickChip('unusable');await clickChip('Add photo');await waitIdle();S.view='crew';S.selSeat='41A';renderConsole()}
+  if(k==='screen'){await start('32K');await typeIn("My screen isn't working");await clickChip('Frozen');await clickChip('sample');await waitIdle();S.view='track';renderConsole()}
+  if(k==='seat'){await start('41A');await clickChip('Seat');await clickChip("Won't recline");await clickChip('unusable');await clickChip('Skip');await clickChip('sample');await waitIdle();S.view='crew';S.selSeat='41A';renderConsole()}
   if(k==='safety'){await start('22B');await typeIn('I can smell something burning near my seat');await waitIdle();S.view='crew';S.selSeat='22B';renderConsole()}
   if(k==='vague'){await start('3A');await typeIn('The cabin crew was not helpful');await clickChip('Response time');await waitIdle();S.view='cs';renderConsole()}
   if(k==='known'){await start('27D');await typeIn('My reading light is broken');await waitIdle()}
-  if(k==='offline'){await start('41A');P.online=false;renderPhone();await sleep(300);await clickChip('Meal');await clickChip('Special meal missing');await waitIdle();await sleep(1500);await toggleWifi();await waitIdle();S.view='cs';renderConsole()}
+  if(k==='offline'){await start('41A');P.online=false;renderPhone();await sleep(300);await clickChip('Meal');await clickChip('Special meal missing');await clickChip('Skip');await clickChip('Skip');await waitIdle();await sleep(1500);await toggleWifi();await waitIdle();S.view='cs';renderConsole()}
 }finally{running=false}}
 
 /* ===================== init ===================== */
@@ -1010,9 +1207,13 @@ function seed(){
   S.now=T('11:14');const a=createTicket({cat:'seat',ans:["Won't recline","No, it's unusable"],seat:'14C',photo:true,silent:true,ref:'MH-3F8A1',contact:{name:'R. Tan',email:'r.tan•••@outlook.com',enrich:'Enrich Silver · MH•••2209'}});
   S.now=T('10:52');const b=createTicket({cat:'screen',ans:['Frozen'],seat:'32K',silent:true,ref:'MH-7Q4K2',reports:2});log(b,'AI triage','Duplicate report merged (2 reports now)');
   S.now=T('11:05');createTicket({cat:'clean',ans:['Lavatory'],seat:'31B',loc:'L3',silent:true,photo:true,ref:'MH-5LV3C'});
-  S.now=T('10:31');const d=createTicket({cat:'meal',ans:['Special meal missing'],seat:'22A',silent:true,ref:'MH-9PQ31',desc:'2 special meals short (22A, 22B)'});S.now=T('10:58');setStatusQuiet(d,'reviewed','Customer Management','Reviewed. Priority confirmed, queued for arrival pack');
+  S.now=T('10:31');const d=createTicket({cat:'meal',ans:['Special meal missing'],seat:'22A',silent:true,ref:'MH-9PQ31',desc:'2 special meals short (22A, 22B)'});S.now=T('10:58');setStatusQuiet(d,'reviewed','Catering · Ravi S.','Ownership accepted by Catering Duty Officer');
   S.now=T('10:12');createTicket({cat:'other',ans:['Suggestion'],seat:'18H',silent:true,ref:'MH-1LW04',desc:'Suggestion: more vegetarian options'});
   S.now=T('10:40');const f=createTicket({cat:'power',ans:['Reading light'],seat:'12A',silent:true,ref:'MH-4TR77',source:'Crew tablet'});S.now=T('10:46');f.verified=true;f.inflight=true;f.resolvedAt=S.now;setStatusQuiet(f,'resolved','Cabin crew','Reading light reset at seat');f.cmClosed=true;
+  S.now=T('10:20');createTicket({cat:'seat',ans:['Tray table broken'],seat:'25A',silent:true,photo:true});
+  S.now=T('10:44');createTicket({cat:'power',ans:['USB / power socket'],seat:'19K',silent:true});
+  S.now=T('10:58');createTicket({cat:'screen',ans:['No sound'],seat:'37D',silent:true});
+  S.now=T('11:08');createTicket({cat:'clean',ans:['Lavatory fault (flush / tap / lock)'],seat:'30H',silent:true,photo:true});
   S.now=T('11:02');createTicket({cat:'wifi',ans:['Very slow'],seat:'40E',silent:true,ref:'MH-8WF52'});
   S.now=sv;S.tickets.forEach(t=>{t.isNew=false;t.triaging=false});
 }
