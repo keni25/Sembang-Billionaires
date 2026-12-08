@@ -122,6 +122,10 @@ select,input,textarea{font-family:inherit}
 .chip:hover:not(:disabled){border-color:var(--navy);background:#f6f8fc}
 .chip:disabled{opacity:.45;cursor:default}
 .chip.red{border-color:#f0b3bc;color:var(--crit)}
+.chip.lc{padding:5px 10px;font-size:12px}
+.chip.lc.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.langs{margin:10px auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;font-size:11px;line-height:1.5;color:#c9ced8}
+.langs b{display:block;color:#fff;font-size:12px;margin-bottom:2px}
 .typing{display:flex;gap:4px;padding:8px 0}
 .typing i{width:7px;height:7px;border-radius:50%;background:#b9bec7;animation:dot 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -729,6 +733,9 @@ const I18N_MORE={"ko":["QR에서 자동 입력됨","오늘","메시지...","개�
 function addLang(l,vals){I18N[l]={};I18NP[l]=[];I18N_ROWS.forEach((r,i)=>{const en=r[0],v=vals[i];if(v==null)return;if(en.includes('{0}')){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\d)\}/g,'(.+?)')+'$');I18NP[l].push([re,en,v])}else{I18N[l][en]=v;I18N[l][en.toLowerCase()]=v}})}
 ['ms','zh','ja'].forEach((l,ix)=>addLang(l,I18N_ROWS.map(r=>r[ix+1])));
 Object.entries(I18N_MORE).forEach(([l,v])=>addLang(l,v));
+const I18N_LANGLINE={"ms": ["Saya fasih dalam pelbagai bahasa. Taip sahaja dalam bahasa anda, atau ketik salah satu di bawah.", "Mavis fasih bahasa anda"], "zh": ["我会说多种语言。直接用您的语言输入，或点击下方选择。", "Mavis 会说您的语言"], "ja": ["いろいろな言語に対応しています。お使いの言語で入力するか、下から選んでください。", "Mavisはあなたの言語で対応します"], "ko": ["저는 여러 언어를 할 수 있어요. 편한 언어로 입력하시거나 아래에서 골라 주세요.", "Mavis는 당신의 언어로 대화해요"], "th": ["ฉันพูดได้หลายภาษา พิมพ์เป็นภาษาของคุณได้เลย หรือแตะเลือกด้านล่าง", "Mavis พูดภาษาของคุณได้"], "id": ["Saya bisa banyak bahasa. Ketik saja dalam bahasa Anda, atau ketuk salah satu di bawah.", "Mavis bisa bahasa Anda"], "vi": ["Tôi nói được nhiều ngôn ngữ. Cứ gõ bằng ngôn ngữ của bạn, hoặc chạm để chọn bên dưới.", "Mavis nói được ngôn ngữ của bạn"], "hi": ["मैं कई भाषाएँ बोलती हूँ। अपनी भाषा में लिखें, या नीचे से कोई भाषा चुनें।", "Mavis आपकी भाषा बोलती है"], "ta": ["எனக்குப் பல மொழிகள் தெரியும். உங்கள் மொழியில் தட்டச்சு செய்யுங்கள், அல்லது கீழே ஒன்றைத் தேர்ந்தெடுங்கள்.", "Mavis உங்கள் மொழியில் பேசும்"], "ar": ["أتحدث لغات كثيرة. اكتب بلغتك مباشرةً، أو اختر واحدة من الأسفل.", "Mavis تتحدث لغتك"], "fr": ["Je parle plusieurs langues. Écrivez simplement dans la vôtre, ou choisissez-en une ci-dessous.", "Mavis parle votre langue"], "de": ["Ich spreche viele Sprachen. Schreiben Sie einfach in Ihrer, oder wählen Sie unten eine aus.", "Mavis spricht Ihre Sprache"], "es": ["Hablo muchos idiomas. Escribe en el tuyo o elige uno abajo.", "Mavis habla tu idioma"]};
+Object.entries(I18N_LANGLINE).forEach(([l,[a,b]])=>{I18N[l]["I speak many languages. Just type in yours, or tap one below."]=a;I18N[l]["Mavis speaks your language"]=b});
+const HELLOS='Hello · Selamat datang · 你好 · こんにちは · 안녕하세요 · สวัสดี · Halo · Xin chào · नमस्ते · வணக்கம் · مرحبًا · Bonjour · Hallo · Hola';
 function tr(s){const l=P&&P.lang;if(!l||l==='en'||s==null||s==='')return s;s=String(s);
   if(I18N[l][s]!=null)return I18N[l][s];
   for(const[re,en,v]of I18NP[l]){const m=s.match(re);if(m){const order=[...en.matchAll(/\{(\d)\}/g)].map(x=>+x[1]);let out=v;order.forEach((k,ix)=>{out=out.replace('{'+k+'}',tr(m[ix+1]))});return out}}
@@ -777,6 +784,7 @@ function addTicketPhoto(tk,ph){tk.photos.push(ph);tk.photo=true;if(!tk.vision&&V
 async function doScan(){if(P.detect)return;P.detect=true;renderPhone();await sleep(1000);P.detect=false;openChat()}
 function openChat(){P.screen='chat';if(!P.msgs.length){
   pushM({text:"Hey! I'm Mavis. I'm still learning, so I might get things wrong. I can log in-flight issues straight to the crew and our ground teams."});
+  pushM({text:"I speak many languages. Just type in yours, or tap one below.",chips:Object.entries(LANGS).map(([k,v])=>({l:v,lang:k})),kind:'lang'});
   pushM({card:'consent'});}
   renderPhone()}
 async function consent(i){P.msgs[i].used=true;P.consent=true;userSay('Agree & continue');await say({text:`Thanks! You're in seat ${P.seat} on ${FL.no} to ${FL.toCity}. What would you like to report?`,chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'});pushM({text:'Or just type it below.',small:true});renderPhone()}
@@ -786,6 +794,7 @@ async function chip(i,j){const m=P.msgs[i];if(m.used)return;m.used=true;const c=
   else if(m.kind==='ans'){userSay(label);P.draft.ans.push(label);await askNext()}
   else if(m.kind==='desc'){userSay(label);await askNext()}
   else if(m.kind==='photo'){if(j===0){m.used=false;pickPhoto('draft',i)}else if(j===1)await addPhoto();else{userSay('Skip');await askNext()}}
+  else if(m.kind==='lang'){m.used=false;if(P.lang===c.lang)return;userSay(label);P.lang=c.lang;await say({text:`I'll reply in ${LANGS[c.lang]} from now on.`,small:true},300);renderConsole()}
   else if(m.kind==='known'){userSay(label);if(j===0){await say({text:"Done. I've asked the crew to find you another seat. They'll come to you shortly."});toast('info','Reseat request · '+P.seat,'Passenger asks to move (known defect, no new ticket)')}else await say({text:"No problem. Have a good flight! I'm here if anything else comes up."})}
   else if(m.kind==='more'){userSay(label);if(j===0){P.draft=null;await say({text:'Sure. What else would you like to report?',chips:Object.entries(CATS).map(([k,c])=>({l:c.icon+' '+c.label,k})),kind:'cat'})}else await say({text:"Thanks! You can follow your report from the tracker at any time."})}
 }
@@ -875,7 +884,7 @@ function msgHTML(m,i){
   let inner='';
   if(m.text)inner+=`<div class="m-text" ${m.small?'style="font-size:12.5px;color:#777"':''}>${esc(tr(m.text))}</div>`;
   if(m.card)inner+=cardHTML(m,i);
-  if(m.chips)inner+=`<div class="chips">${m.chips.map((c,j)=>`<button class="chip ${c.k==='safety'?'red':''}" ${m.used?'disabled':''} onclick="chip(${i},${j})">${esc(tr(c.l||c))}</button>`).join('')}</div>`;
+  if(m.chips)inner+=`<div class="chips">${m.chips.map((c,j)=>`<button class="chip ${c.k==='safety'?'red':''}${c.lang?' lc'+(P.lang===c.lang?' on':''):''}" ${m.used?'disabled':''} onclick="chip(${i},${j})">${esc(tr(c.l||c))}</button>`).join('')}</div>`;
   const showAv=!(i>0&&P.msgs[i-1].from==='m');
   return `<div class="m-row"><div class="av sm" style="${showAv?'':'visibility:hidden'}">${AV}</div><div class="m-body">${inner}</div></div>`;
 }
@@ -885,7 +894,7 @@ function renderPhone(){
   if(P.screen==='scan'){
     html=sbar(true)+`<div class="scan"><div class="scan-top">${langSel(true)}</div><div class="cam"><div class="seatback"><div class="sb-screen">${FL.no} · KUL → NRT</div><div class="sb-tray"></div><div class="sb-pocket"><div class="sticker" onclick="doScan()">${qrSVG(FL.reg+P.seat)}<div><b>${esc(tr('Scan to report an in-flight issue'))}</b><small>${esc(tr('Seat '+P.seat))} · ${FL.reg}</small><small>${esc(tr('Powered by Mavis'))}</small></div></div></div></div><div class="frame"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
     ${P.detect?`<div class="detect"><span style="font-size:20px">✓</span><div>${esc(tr('QR detected'))} · ${FL.reg} · ${esc(tr('Seat '+P.seat))}<br><small style="font-weight:500;color:#556">${esc(tr("Looking up today's flight…"))} ${FL.no}</small></div></div>`:''}</div>
-    <div class="scan-foot"><b>${esc(tr('Point your camera at the seat QR'))}</b>${esc(tr('No app and no typing. Your flight and seat fill in automatically.'))}<br><button class="btn pri" style="margin-top:12px" onclick="doScan()">${esc(tr('Tap to scan'))}</button></div></div>`;
+    <div class="scan-foot"><b>${esc(tr('Point your camera at the seat QR'))}</b>${esc(tr('No app and no typing. Your flight and seat fill in automatically.'))}<div class="langs"><b>🌐 ${esc(tr('Mavis speaks your language'))}</b>${HELLOS}</div><button class="btn pri" style="margin-top:12px" onclick="doScan()">${esc(tr('Tap to scan'))}</button></div></div>`;
   } else if(P.screen==='chat'){
     html=sbar(false)+`<div class="mv"><div class="mv-head"><span class="kb">⋮</span><div class="av">${AV}</div><b>Mavis</b><span class="sp"></span>${P.myRef?`<button class="trackpill" onclick="openTracker()">${esc(tr('Track '+P.myRef))}</button>`:''}<button class="ic" title="Minimise">—</button><button class="ic" onclick="P.screen='scan';renderPhone()" title="Close">✕</button></div>
     <div class="ctx">✈︎ <b>${FL.no}</b> · KUL→NRT · <b>${esc(tr('Seat '+P.seat))}</b> · ${FL.reg}<span>${esc(tr('auto-filled from QR'))}</span>${langSel(false)}</div>
