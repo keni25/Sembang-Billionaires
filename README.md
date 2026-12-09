@@ -1,6 +1,6 @@
 # Sembang-Billionaires
 
-## Seat-to-Ground · Interactive Prototype
+## MHFlight Assist · Interactive Prototype
 
 Concept prototype for the Malaysia Airlines Business Case Challenge (Case 7): an in-flight feedback-to-action system that links a passenger's seat report to cabin crew action in the air and a fix ready on the ground.
 
